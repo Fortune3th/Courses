@@ -1,0 +1,850 @@
+%=============================================================================
+%  建模与仿真  课后作业二
+%  银行排队系统 M/M/c 建模与离散事件仿真：服务窗口由 2 个增至 3 个的影响
+%
+%  编译方式（MiKTeX，推荐 XeLaTeX）：
+%      xelatex report_bank_queue.tex
+%      xelatex report_bank_queue.tex      % 第二次以生成正确的目录与交叉引用
+%  必须使用 XeLaTeX 或 LuaLaTeX。
+%=============================================================================
+\documentclass[UTF8, zihao=-4, a4paper, fontset=windows]{ctexart}
+
+%------------------------------- 宏包 ---------------------------------------
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[a4paper, left=2.6cm, right=2.6cm, top=2.7cm, bottom=2.7cm]{geometry}
+\usepackage[colorlinks, linkcolor=blue!55!black, citecolor=blue!55!black,
+            urlcolor=blue!55!black, bookmarksnumbered]{hyperref}
+
+%------------------------------- 版式设置 -----------------------------------
+\linespread{1.32}
+\setlength{\parskip}{2pt}
+\captionsetup{font=small, labelsep=quad}
+\captionsetup[figure]{name=图}
+\captionsetup[table]{name=表}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\lstlistingname}{代码}
+
+%----------------------------- 算法环境中文名 -------------------------------
+\SetAlgorithmName{算法}{算法}{算法索引}
+\renewcommand{\algorithmcfname}{算法}
+\SetAlgoCaptionSeparator{\quad}
+
+%------------------------------ 代码排版 ------------------------------------
+\lstset{
+  basicstyle      = \ttfamily\footnotesize,
+  keywordstyle    = \color{blue!70!black}\bfseries,
+  commentstyle    = \color{green!45!black}\itshape,
+  stringstyle     = \color{orange!80!black},
+  numbers         = left,
+  numberstyle     = \tiny\color{gray},
+  numbersep       = 8pt,
+  frame           = single,
+  rulecolor       = \color{gray!55},
+  backgroundcolor = \color{gray!5},
+  breaklines      = true,
+  showstringspaces= false,
+  tabsize         = 2,
+  columns         = flexible,
+  keepspaces      = true,
+  extendedchars   = true,
+  inputencoding   = utf8,
+  xleftmargin     = 1.2em,
+  framexleftmargin= 1.2em,
+  aboveskip       = 6pt,
+  belowskip       = 6pt,
+}
+
+%------------------------------ 自定义命令 ----------------------------------
+\newcommand{\Wq}{W_q}
+\newcommand{\Lq}{L_q}
+\newcommand{\Pw}{P_w}
+\newcommand{\Pzero}{P_0}
+\newcommand{\arr}{\lambda}
+\newcommand{\srv}{\mu}
+
+%=============================================================================
+\begin{document}
+
+%------------------------------- 论文题头 -----------------------------------
+\begin{center}
+  {\zihao{3}\heiti 银行排队系统的 M/M/$c$ 建模与离散事件仿真：\\[4pt]
+   服务窗口由 2 个增至 3 个对等待时间与窗口利用率的影响\par}
+  \vspace{10pt}
+  {\zihao{5}\kaishu 课程：建模与仿真\qquad 作业：课后作业二\par}
+  \vspace{4pt}
+  {\zihao{5}\kaishu 班级：\underline{\hspace{3.2cm}}\quad
+   学号：\underline{\hspace{3.2cm}}\quad
+   姓名：\underline{\hspace{3.2cm}}\par}
+\end{center}
+\vspace{4pt}
+\hrule height 0.8pt
+\vspace{10pt}
+
+%------------------------------- 摘要 ---------------------------------------
+\begin{center}
+  {\zihao{4}\heiti 摘\quad 要}
+\end{center}
+\vspace{-4pt}
+
+本文以银行营业厅为背景，研究服务窗口数量由 2 个增加到 3 个时顾客平均等待时间与窗口利用率
+的变化规律。首先按 M/M/$c$ 排队模型建立理论框架，取到达率 $\arr = 0.6$ 人/min、
+单窗口服务率 $\srv = 0.4$ 人/min，由 Erlang--C 公式得到理论预期：平均等待时间由
+$3.214\ \mathrm{min}$ 降至 $0.395\ \mathrm{min}$，单窗口利用率由 $0.750$ 降至 $0.500$。
+其次，考虑到排队系统状态只在事件时刻发生跳变，本文采用事件调度法自行编写离散事件仿真程序，
+以 $2000\ \mathrm{min}$ 为单次时长（前 $10\%$ 作为预热期）、每种窗口配置重复 $100$ 次并
+采用公共随机数法保证两种配置面对完全相同的到达序列。仿真结果为：平均等待时间由
+$3.280\ \mathrm{min}$（$95\%$ 置信半宽 $\pm 0.205$）降至 $0.400\ \mathrm{min}$
+（$\pm 0.021$），\textbf{降低 $87.8\%$}；平均排队长度由 $1.977$ 人降至 $0.241$ 人；
+单窗口利用率由 $0.7498$ 降至 $0.4998$，\textbf{降低 $25.0$ 个百分点}。两配置的仿真值与
+Erlang--C 理论值之差均落在 $95\%$ 置信半宽之内，验证了模型与程序的正确性。分析表明，
+等待时间的降幅远大于服务能力 $50\%$ 的增幅，其根源在于排队指标对负荷率
+$\rho$ 的强非线性（$\Lq \propto \rho/(1-\rho)$，$\rho$ 由 $0.75$ 降至 $0.50$ 使该因子
+缩小至 $1/3$）；而窗口利用率的下降说明系统以服务能力的冗余换取了等待时间的缩短。
+进一步计算表明该交换存在明显的边际收益递减：由 3 个窗口增至 4 个仅再减少
+$0.32\ \mathrm{min}$。据此本文建议采取“高峰开 3 个窗口、平峰开 2 个窗口”的弹性排班策略。
+
+\vspace{6pt}
+\noindent{\heiti 关键词：}\quad 排队论；M/M/$c$ 模型；Erlang--C 公式；离散事件仿真；
+平均等待时间；窗口利用率；公共随机数法
+
+\vspace{10pt}
+\hrule height 0.5pt
+
+%=============================================================================
+\section{引言}
+%=============================================================================
+
+\subsection{问题背景}
+
+银行营业厅的服务窗口配置是一个典型的随机服务系统容量决策问题。窗口开得太少，顾客排队等待
+时间过长，体验恶化甚至导致顾客流失；窗口开得太多，则大量服务能力闲置，人力成本上升。
+窗口数量和顾客等待时间、窗口利用率之间存在此消彼长的关系，且这种关系在负荷率接近饱和时
+表现出很强的非线性，仅凭直观判断难以定量把握。因此需要借助排队论模型与计算机仿真，
+定量评估增加窗口带来的收益与代价。
+
+\subsection{作业任务}
+
+在银行排队系统模型中，若将服务窗口数量从 2 个增加到 3 个，试分析顾客的平均等待时间与
+窗口利用率将发生何种变化，并结合仿真软件的运行结果进行验证与说明。
+
+\subsection{技术路线}
+
+按题目要求，本文分三步完成：
+
+\begin{enumerate}[label=(\arabic*), itemsep=2pt]
+  \item \textbf{理论分析}：建立 M/M/$c$ 排队模型，给出理论公式、数值结果与预期结论
+        （第 \ref{sec:theory} 节）；
+  \item \textbf{仿真验证}：编写离散事件仿真程序，在保持到达率与服务时间分布不变的前提下
+        把服务台数量由 2 改为 3 重新运行，记录并对照结果（第 \ref{sec:simulation}、
+        \ref{sec:result} 节）；
+  \item \textbf{原因分析}：解释两个指标为何呈现上述变化，并讨论边际收益递减与排班建议
+        （第 \ref{sec:analysis} 节）。
+\end{enumerate}
+
+%=============================================================================
+\section{排队系统建模与理论分析}\label{sec:theory}
+%=============================================================================
+
+\subsection{模型假设}
+
+银行排队系统属于随机服务系统，本文按标准 \textbf{M/M/$c$ 排队模型}建模，即到达过程为泊松
+过程（Markov 到达）、服务时间为负指数分布（Markov 服务）、服务台数为 $c$ 的多服务台系统。
+具体假设见表 \ref{tab:assump}。
+
+\begin{table}[H]
+  \centering
+  \caption{M/M/$c$ 排队模型的基本假设}
+  \label{tab:assump}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}cp{12.6cm}@{}}
+    \toprule
+    编号 & 假设内容 \\
+    \midrule
+    1 & 顾客到达服从泊松过程，到达率 $\arr = 0.6$ 人/min
+        （平均每 $100\ \mathrm{s}$ 到一位顾客，折合 $36$ 人/h） \\
+    2 & 每笔业务的服务时间服从负指数分布，单窗口服务率
+        $\srv = 0.4$ 人/min（平均服务时长 $2.5\ \mathrm{min}$） \\
+    3 & 系统有 $c$ 个并联服务窗口，各窗口服务能力相同、相互独立，可同时为 $c$ 位顾客服务 \\
+    4 & 顾客按先到先服务（FIFO）规则排队，队列容量不限，顾客不中途离开（无损失、无不耐烦） \\
+    5 & 服务台数量由 2 改为 3 时，$\arr$ 与服务时间分布均保持不变，只改变系统的服务能力 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+记到达强度（服务负荷）$a = \arr/\srv = 1.5$，单窗口利用率（负荷率）
+
+\begin{equation}
+  \rho = \frac{\arr}{c\srv} .
+  \label{eq:rho}
+\end{equation}
+
+\textbf{系统稳定的充要条件是 $\rho < 1$}。若 $\rho \ge 1$，到达速率不低于系统的总服务能力
+$c\srv$，队列长度将随时间无限增长，稳态平均等待时间不存在。本算例两种配置的 $\rho$ 分别为
+$0.75$ 与 $0.50$，均满足稳定条件，因此两种情形下的稳态指标都有意义、可以相互比较。
+
+\subsection{理论计算公式}
+
+对 M/M/$c$ 模型，系统服务台全部空闲的概率 $\Pzero$、顾客到达时需排队等待的概率 $\Pw$、
+平均排队长度 $\Lq$ 与平均等待时间 $\Wq$ 由 Erlang--C 公式给出：
+
+\begin{align}
+  \Pzero &= \left[\ \sum_{n=0}^{c-1}\frac{a^n}{n!} + \frac{a^c}{c!\,(1-\rho)}\ \right]^{-1},
+  \label{eq:p0} \\[2pt]
+  \Pw &= \frac{a^c}{c!\,(1-\rho)}\,\Pzero ,
+  \label{eq:pw} \\[2pt]
+  \Lq &= \Pw\cdot\frac{\rho}{1-\rho} ,
+  \label{eq:lq} \\[2pt]
+  \Wq &= \frac{\Lq}{\arr} ,
+  \label{eq:wq} \\[2pt]
+  W &= \Wq + \frac{1}{\srv} \quad (\text{平均逗留时间，含服务时间}) .
+  \label{eq:w}
+\end{align}
+
+式 \eqref{eq:wq} 即 Little 公式 $\Lq = \arr\Wq$ 的直接应用；式 \eqref{eq:lq} 中的因子
+$\rho/(1-\rho)$ 将在第 \ref{sec:analysis} 节解释等待时间大幅下降的原因时起关键作用：
+它随 $\rho$ 单调递增且在上凸区域变化极快，$\rho \to 1$ 时发散。
+
+\subsection{理论计算结果}
+
+把 $\arr = 0.6$、$\srv = 0.4$ 及 $c = 2,\,3$ 代入式 \eqref{eq:p0}--\eqref{eq:wq}，
+计算过程以 $c = 2$ 为例：
+
+\begin{align}
+  \Pzero &= \left[\frac{1.5^0}{0!} + \frac{1.5^1}{1!} + \frac{1.5^2}{2!\,(1-0.75)}\right]^{-1}
+          = \frac{1}{7} = 0.1429 , \\
+  \Pw &= \frac{1.5^2}{2!\times 0.25} \times \frac{1}{7} = \frac{9}{14} = 0.6429 , \\
+  \Lq &= 0.6429 \times \frac{0.75}{0.25} = 1.9286\ \text{人} , \\
+  \Wq &= \frac{1.9286}{0.6} = 3.2143\ \mathrm{min} .
+\end{align}
+
+同理可得 $c = 3$ 的结果，汇总于表 \ref{tab:theory}。
+
+\begin{table}[H]
+  \centering
+  \caption{两种窗口配置下的 M/M/$c$ 理论指标}
+  \label{tab:theory}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    窗口数 $c$ & 总服务能力 $c\srv$ & 负荷率 $\rho$ & 排队概率 $\Pw$ & 平均排队长度 $\Lq$/人 \\
+    \midrule
+    $2$ & $0.80$ & $0.7500$ & $0.6429$ & $1.9286$ \\
+    $3$ & $1.20$ & $0.5000$ & $0.2368$ & $0.2368$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4pt}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    窗口数 $c$ & 负荷率 $\rho$ & 排队概率 $\Pw$ & 平均排队长度 $\Lq$/人 & 平均等待时间 $\Wq$/min \\
+    \midrule
+    $2$ & $0.7500$ & $0.6429$ & $1.9286$ & $3.2143$ \\
+    $3$ & $0.5000$ & $0.2368$ & $0.2368$ & $0.3947$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{理论预期}
+
+由表 \ref{tab:theory} 可得如下理论预期，它们构成后续仿真验证的对照基准：
+
+\begin{itemize}[itemsep=2pt]
+  \item 窗口由 2 个增加到 3 个后，\textbf{顾客平均等待时间将显著下降}，由
+        $3.21\ \mathrm{min}$ 降至 $0.39\ \mathrm{min}$，降幅
+        $(3.2143-0.3947)/3.2143 = 87.7\%$；
+  \item 服务能力被摊薄，\textbf{单个窗口的利用率将相应降低}，由 $0.750$ 降至 $0.500$，
+        即下降 $25.0$ 个百分点；
+  \item 排队概率由 $64.3\%$ 降到 $23.7\%$，即“到店即办”的比例由 $35.7\%$ 提高到 $76.3\%$。
+\end{itemize}
+
+%=============================================================================
+\section{仿真模型设计}\label{sec:simulation}
+%=============================================================================
+
+\subsection{仿真方法的选择}
+
+排队系统中\textbf{不存在微分方程}：顾客到达与服务完成是\textbf{离散事件}，系统的状态
+（各窗口忙闲、队列长度）只在事件时刻发生跳变，两次相邻事件之间状态保持不变。因此本题
+不能用 Simulink 的连续积分求解器，而应采用\textbf{离散事件仿真（事件调度法，event
+scheduling）}：维护一个仿真时钟，每次直接跳到“下一个最早发生的”事件时刻，处理该事件并
+更新系统状态，如此往复直至仿真结束。
+
+本文用 MATLAB 自行编写离散事件仿真程序（不依赖任何附加工具箱），一个脚本完成两种窗口配置
+的全部实验。程序结构见附录 \ref{sec:listing} 中代码 \ref{code:bank} 的完整清单。
+
+\subsection{状态变量与事件处理规则}
+
+系统的状态变量及其含义见表 \ref{tab:state}。
+
+\begin{table}[H]
+  \centering
+  \caption{离散事件仿真的状态变量}
+  \label{tab:state}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}p{2.5cm}p{12.3cm}@{}}
+    \toprule
+    状态变量 & 含义 \\
+    \midrule
+    \texttt{t}         & 仿真时钟 \\
+    \texttt{nextArr}   & 下一位顾客的到达时刻（下一次到达事件的时间） \\
+    \texttt{idle(1..c)}& 每个窗口“忙到什么时候”，空闲时记为 \texttt{NaN} \\
+    \texttt{q}         & 队列，按 FIFO 存放等待顾客的到达时刻 \\
+    \texttt{busy}      & 各窗口累计忙时间（用于计算利用率） \\
+    \texttt{areaQ}     & 排队人数对时间的积分（用于计算时间加权平均排队长度 $\Lq$） \\
+    \texttt{W, nWait}  & 各顾客的等待时间集合，以及其中等待时间大于零的人数（用于统计 $\Pw$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+事件处理规则如下：
+
+\begin{enumerate}[label=(\arabic*), itemsep=2pt]
+  \item \textbf{时钟推进}：下一事件时刻取
+        $t_{\text{next}} = \min\{$\,下一位顾客到达时刻，最早空闲窗口的服务完成时刻\,$\}$，
+        时钟跳至该时刻；若该时刻已超过仿真时长 $T$，则结束仿真；
+  \item \textbf{到达事件}：把顾客的到达时刻压入队列尾部，并按指数分布
+        $-\ln U/\arr$ 生成下一位顾客的到达时刻；
+  \item \textbf{服务完成事件}：把对应窗口置为空闲；只要存在空闲窗口且队列非空，就按 FIFO
+        取出队首顾客立即开始服务，记录其等待时间（服务开始时刻 $-$ 到达时刻）、按
+        $-\ln U/\srv$ 生成服务时长、累加该窗口的忙时间。
+\end{enumerate}
+
+\textbf{观测口径说明：}平均等待时间 $\Wq$ 只统计\textbf{已开始服务}的顾客
+（排队时间为零的顾客亦计入，因为 $\Wq$ 是全体顾客等待时间的均值）；仿真结束时仍留在队列中
+的个别顾客不计入 $\Wq$，但计入时间加权的平均排队长度 $\Lq$。平均排队长度采用积分口径
+$\Lq = \dfrac{1}{T-T_0}\displaystyle\int_{T_0}^{T} n_q(t)\,\mathrm{d}t$，比“事件时刻抽样”更稳健。
+算法流程见算法 \ref{alg:des}。
+
+\begin{algorithm}[htbp]
+  \caption{银行排队系统离散事件仿真（一次运行）}
+  \label{alg:des}
+  \KwIn{$\arr = 0.6$，$\srv = 0.4$，服务台数 $c$，仿真时长 $T = 2000$，预热比例 $w = 0.1$，随机种子}
+  \KwOut{平均等待时间 $\Wq$，单窗口利用率 $\rho$，平均排队长度 $\Lq$，排队概率 $\Pw$}
+  初始化：$T_0 \leftarrow wT$；$t \leftarrow 0$；$\texttt{idle}(1..c) \leftarrow \mathrm{NaN}$；
+  $q \leftarrow \varnothing$；$\texttt{busy} \leftarrow 0$；$\texttt{areaQ} \leftarrow 0$\;
+  $\texttt{nextArr} \leftarrow -\ln U/\arr$\;
+  \While{\textbf{true}}{
+    $t_{\text{next}} \leftarrow \min\{\texttt{nextArr},\ \min \texttt{idle}\}$\tcp*{下一事件时刻}
+    \If{$t_{\text{next}} > T$}{\textbf{break}}
+    累计排队面积：$\texttt{areaQ} \leftarrow \texttt{areaQ} + |q|\cdot\max\{0,\ t_{\text{next}} - \max(t, T_0)\}$\;
+    $t \leftarrow t_{\text{next}}$；把满足 $\texttt{idle} \le t$ 的窗口置为空闲\;
+    \If{$t = \texttt{nextArr}$}{
+      顾客入队：$q \leftarrow q \cup \{t\}$\;
+      $\texttt{nextArr} \leftarrow t - \ln U/\arr$\;
+    }
+    \While{存在空闲窗口 \textbf{and} $q \neq \varnothing$}{
+      取出队首顾客到达时刻 $\texttt{arr}$，记录等待时间 $t - \texttt{arr}$（若 $\texttt{arr} \ge T_0$）\;
+      分配该顾客到最早空闲的窗口 $j$，生成服务时长 $s = -\ln U/\srv$\;
+      $\texttt{idle}(j) \leftarrow t + s$\;
+      $\texttt{busy} \leftarrow \texttt{busy} + \max\{0,\ \min(t+s,\,T) - \max(t,\,T_0)\}$\;
+    }
+  }
+  $\Wq \leftarrow \mathrm{mean}(W)$；\quad
+  $\rho \leftarrow \texttt{busy}/\left(c\,(T-T_0)\right)$；\quad
+  $\Lq \leftarrow \texttt{areaQ}/(T-T_0)$；\quad
+  $\Pw \leftarrow \texttt{nWait}/|W|$\;
+  \Return{$\Wq,\ \rho,\ \Lq,\ \Pw$}
+\end{algorithm}
+
+\subsection{仿真参数与实验设计}
+
+为兼顾精度与效率，仿真实验设计如表 \ref{tab:params} 所示。
+
+\begin{table}[H]
+  \centering
+  \caption{仿真实验参数配置}
+  \label{tab:params}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}p{2.3cm}p{2.7cm}p{7.8cm}@{}}
+    \toprule
+    参数 & 取值 & 说明 \\
+    \midrule
+    到达率 $\arr$        & $0.6$ 人/min   & 题目模型参数，两种配置保持不变 \\
+    单窗口服务率 $\srv$  & $0.4$ 人/min   & 题目模型参数，两种配置保持不变 \\
+    服务台数量 $c$       & $2 \to 3$      & 本题\textbf{唯一}被改变的参数 \\
+    单次仿真时长 $T$     & $2000\ \mathrm{min}$ & 约 $33\ \mathrm{h}$，远大于系统进入稳态所需时间 \\
+    预热期               & 前 $10\%$（$200\ \mathrm{min}$） & 丢弃，避免系统从“空场”启动造成的初始偏差 \\
+    重复次数             & 每种配置 $100$ 次 & 取均值，并以 $95\%$ 置信半宽 $1.96s/\sqrt{n}$ 衡量估计精度 \\
+    随机数设计           & 公共随机数法（CRN） & 两配置使用同一到达随机流（同一种子、不同服务流），使二者面对
+                                               完全相同的到达序列，差异只来自窗口数量 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{关于公共随机数法的说明：}若两种配置各自独立取随机种子，则平均等待时间之差中会混入
+随机噪声，需要极大重复次数才能分辨出真实差异。采用公共随机数法后，两配置的到达序列完全一致，
+“窗口数”成为唯一变量，\textbf{配对比较}（paired comparison）显著降低了差的方差，
+使只需 $100$ 次重复即可得到稳定结论，这是排队系统仿真中常用的方差缩减技术。
+
+%=============================================================================
+\section{仿真运行结果}\label{sec:result}
+%=============================================================================
+
+\subsection{两种配置的仿真结果}
+
+两种配置各重复 $100$ 次，仿真结果与 Erlang--C 理论值的对照见表 \ref{tab:compare}，
+其中括号内为 $95\%$ 置信半宽。
+
+\begin{table}[H]
+  \centering
+  \caption{仿真值与理论值对照（每种配置重复 100 次，括号内为 $95\%$ 置信半宽）}
+  \label{tab:compare}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    窗口数 $c$ & 均值 $\Wq$/min & $\Lq$/人 & 单窗口利用率 $\rho$ & 排队概率 $\Pw$ & 总服务能力 $c\srv$ \\
+    \midrule
+    $2$
+      & \textbf{3.280}（$\pm 0.205$） & $1.977$ & \textbf{0.7498} & $0.642$ & $0.80$ \\
+      & {\footnotesize 理论 $3.214$} & {\footnotesize $1.929$} & {\footnotesize $0.7500$}
+      & {\footnotesize $0.643$} & \\
+    \midrule
+    $3$
+      & \textbf{0.400}（$\pm 0.021$） & $0.241$ & \textbf{0.4998} & $0.236$ & $1.20$ \\
+      & {\footnotesize 理论 $0.395$} & {\footnotesize $0.237$} & {\footnotesize $0.5000$}
+      & {\footnotesize $0.237$} & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{图形结果}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{bank_queue_fig1.png}
+  \caption{平均等待时间：2 个窗口与 3 个窗口对比（蓝色柱为仿真实测值，误差棒为 $95\%$ 置信区间；
+           橙色柱为 Erlang--C 理论值）}
+  \label{fig:fig1}
+\end{figure}
+
+图 \ref{fig:fig1} 中，2 个窗口时平均等待时间约 $3.28\ \mathrm{min}$，3 个窗口时骤降至约
+$0.40\ \mathrm{min}$，柱高相差近 $8$ 倍（精确比值 $3.280/0.400 = 8.2$）；仿真柱与理论柱高度
+几乎相同，直观说明仿真结果与理论计算一致。误差棒显示，$c = 2$ 时的置信半宽（$\pm 0.205$）
+明显大于 $c = 3$ 时（$\pm 0.021$），这是因为高负荷系统中队列的形成与消散对到达序列的随机
+波动更敏感，单次仿真的结果离散度更大。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{bank_queue_fig2.png}
+  \caption{单窗口利用率：2 个窗口与 3 个窗口对比}
+  \label{fig:fig2}
+\end{figure}
+
+图 \ref{fig:fig2} 中单窗口利用率由 $c = 2$ 时的 $0.75$ 降到 $c = 3$ 时的 $0.50$，
+即每个窗口平均有一半时间处于空闲状态。仿真值与理论值同样高度吻合。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{bank_queue_fig3.png}
+  \caption{平均等待时间随窗口数 $c$ 的变化：理论曲线（$c = 2\sim8$）与仿真实测点，
+           呈现明显的边际收益递减}
+  \label{fig:fig3}
+\end{figure}
+
+图 \ref{fig:fig3} 给出窗口数继续增加时平均等待时间的理论变化曲线，并把本文两种配置的仿真
+实测点叠加其上。两个实测点（红色方块）都落在理论曲线上，进一步确认仿真模型与
+M/M/$c$ 理论模型描述的是同一个系统。
+
+\subsection{仿真可信度验证}
+
+把仿真值与理论值之差同置信半宽比较，可对仿真结果的可信度作出判断：
+
+\begin{itemize}[itemsep=2pt]
+  \item $c = 2$：$\Wq$ 偏差 $|3.280 - 3.214| = 0.066\ \mathrm{min}$，小于置信半宽
+        $0.205\ \mathrm{min}$；
+  \item $c = 3$：$\Wq$ 偏差 $|0.400 - 0.395| = 0.006\ \mathrm{min}$，小于置信半宽
+        $0.021\ \mathrm{min}$。
+\end{itemize}
+
+两者的偏差都落在各自的 $95\%$ 置信半宽之内，说明差异完全可由随机抽样波动解释，
+不存在系统性偏差。此外，平均排队长度、单窗口利用率、排队概率三项也都在小数点后两至三位上
+与理论值一致（如利用率 $0.7498$ 对 $0.7500$、$0.4998$ 对 $0.5000$，相对偏差不足 $0.03\%$，
+且利用率不受随机波动影响、可作为对仿真时钟逻辑正确性的独立检验）。综上，
+\textbf{仿真结果可信}，可以据此分析窗口数量变化带来的影响。
+
+%=============================================================================
+\section{结果分析与讨论}\label{sec:analysis}
+%=============================================================================
+
+\subsection{平均等待时间发生了何种变化}
+
+窗口数由 2 个增至 3 个后，顾客平均等待时间由 $\mathbf{3.280\ \mathrm{min}}$ 降至
+$\mathbf{0.400\ \mathrm{min}}$，\textbf{降低 $87.8\%$}；平均排队长度由 $1.977$ 人降至
+$0.241$ 人，同样降低约 $87.8\%$。也就是说，顾客的平均等待时间从“办一笔业务要等三分多钟”
+降到“几乎不用等”；排队概率由 $64.2\%$ 降到 $23.6\%$，“到店即办”的比例由不到四成提高到
+七成以上。
+
+\subsection{窗口利用率发生了何种变化}
+
+单窗口利用率由 $\mathbf{0.7498}$ 降至 $\mathbf{0.4998}$，\textbf{降低 $25.0$ 个百分点}
+（相对降幅 $33.3\%$），即新增窗口平均有一半时间是空闲的。这\textbf{并不代表窗口开得多余}，
+而是说明系统用服务能力的冗余换取了等待时间的下降：本算例中每位顾客的等待时间减少了
+$2.88\ \mathrm{min}$，代价是新增窗口 $50\%$ 的空闲时间。从运营角度看，这是一种典型的
+\textbf{服务能力与服务质量之间的权衡}——以人力成本的增加换取顾客等待体验的显著改善。
+
+\subsection{变化原因分析}
+
+\noindent\textbf{（1）服务能力提高、负荷率下降是直接原因。}
+窗口由 2 个增至 3 个，系统总服务能力 $c\srv$ 由 $0.80$ 提高到 $1.20$ 人/min（提高 $50\%$），
+而顾客到达率始终保持 $\arr = 0.6$ 人/min 不变，于是由式 \eqref{eq:rho}，负荷率由
+$\rho = 0.75$ 降到 $\rho = 0.50$。原本接近满负荷的系统现在有了近一半的剩余能力。
+
+\noindent\textbf{（2）排队指标对负荷率是强非线性的，这解释了降幅为何远大于 $50\%$。}
+由 Erlang--C 公式 \eqref{eq:lq} 可见，平均排队长度正比于因子 $\rho/(1-\rho)$：
+
+\begin{equation}
+  \rho = 0.75:\quad \frac{\rho}{1-\rho} = 3.0 ;
+  \qquad
+  \rho = 0.50:\quad \frac{\rho}{1-\rho} = 1.0 .
+\end{equation}
+
+仅这一项就带来 $3$ 倍的下降；再叠加排队概率 $\Pw$ 由 $0.643$ 降到 $0.237$
+（下降 $63.1\%$），$\Lq$ 最终下降 $1 - \frac{0.2368 \times 1.0}{0.6429 \times 3.0}
+= 1 - 0.1228 = 87.7\%$，与仿真得到的 $87.8\%$ 一致。其\textbf{物理含义}是：
+$\rho = 0.75$ 时窗口几乎一直有人服务，顾客到达的随机波动很容易形成队列并越积越长（排队概率
+高达 $64\%$）；$\rho$ 降到 $0.50$ 后，系统随时可空出近一半能力来吸收突发客流，队列很难
+积起来（排队概率降至 $24\%$，且即使排队，平均也只需等 $0.39\ \mathrm{min}$）。
+因此等待时间的改善并非线性的“多一个窗口快三分之一”，而是“\emph{负荷越接近满负荷，
+减负的收益越大}”的非线性效应。
+
+\noindent\textbf{（3）这种交换存在明显的边际收益递减。}
+把窗口数继续增加时的理论值汇总于表 \ref{tab:marginal}。
+
+\begin{table}[H]
+  \centering
+  \caption{窗口数继续增加时的理论指标（$\arr = 0.6$，$\srv = 0.4$）}
+  \label{tab:marginal}
+  \small
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    窗口数 $c$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ \\
+    \midrule
+    单窗口利用率 $\rho$       & $0.750$ & $0.500$ & $0.375$ & $0.300$ & $0.250$ & $0.214$ & $0.188$ \\
+    平均等待时间 $\Wq$/min    & $3.214$ & $0.395$ & $0.075$ & $0.014$ & $0.003$ & $0.0006$ & $0.0001$ \\
+    增窗带来的减少量/min       & --- & $2.820$ & $0.320$ & $0.061$ & $0.011$ & $0.002$ & $0.0005$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+从 2 个窗口加到 3 个，等待时间减少 $2.82\ \mathrm{min}$；而从 3 个加到 4 个只减少
+$0.32\ \mathrm{min}$（仅为前者的 $1/9$），再往后几乎不再变化。这是因为当 $\rho$ 已降到较低
+水平后，系统的瓶颈不再是服务能力，而是顾客到达的随机波动本身——顾客到店的随机性决定了
+偶尔仍会出现短暂排队，但此时增加窗口对“平均”等待时间的边际贡献已经微乎其微。
+\textbf{盲目增加窗口只会让利用率继续下滑，造成人力浪费。}
+
+\noindent\textbf{（4）对实际排班的建议。}
+应按客流强度弹性配置窗口，而不是按峰值一次性配足：
+
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{高峰时段}（$\arr$ 大、$\rho$ 接近或超过 $0.75$）：开 3 个窗口，把负荷率压到
+        $0.5$ 附近，显著降低等待时间，避免排队外溢；
+  \item \textbf{平峰时段}（$\arr$ 下降，如降至 $0.5$ 人/min 以下）：退回 2 个窗口，避免窗口
+        大面积空闲；此时按 2 个窗口运行，$\rho = 0.5/(2\times0.4) = 0.625$，仍在可接受范围；
+  \item \textbf{客流持续增长的情形}：若 $\arr$ 上升到 $0.8$ 人/min 以上，2 个窗口将出现
+        $\rho = 0.8/0.8 = 1.0$ 的不稳定情况（$\rho \ge 1$，队列将无限增长），
+        必须保证至少 3 个窗口常开。
+\end{itemize}
+
+\subsection{仿真方法的几点讨论}
+
+（1）\textbf{为什么不用 Simulink。}Simulink 适合求解连续时间动态系统（微分/差分方程），
+其求解器基于对状态的连续积分。排队系统的状态是离散取值的（队列人数、窗口忙闲），
+状态转移由事件驱动，用连续求解器建模既别扭又低效。离散事件仿真按事件跳转时钟，
+计算量只与事件数成正比，是处理此类问题的标准工具。
+
+（2）\textbf{置信区间与重复次数。}表 \ref{tab:compare} 中的 $95\%$ 置信半宽按
+$1.96\,s/\sqrt{n}$ 估计。若需要更小的半宽，可将重复次数 $n$ 增加 $k$ 倍，
+半宽按 $1/\sqrt{k}$ 缩小；由于采用了公共随机数法，配对之差的标准差本身已经很小，
+进一步增大 $n$ 的收益递减。
+
+（3）\textbf{模型的适用边界。}本文假设队列容量无限、顾客不中途离开、服务时间同分布。
+若考虑顾客因等待过久而离开（impatience）或队列容量有限（M/M/$c/K$），则等待时间将比
+本文结果偏小；若各窗口服务能力不均（异质服务台），等价服务率应取调和平均。这些都提示
+仿真建模必须与所研究的实际系统特征相匹配。
+
+%=============================================================================
+\section{结论}\label{sec:conclusion}
+%=============================================================================
+
+本文用 MATLAB 自编离散事件仿真程序对银行排队系统（M/M/$c$）建模，两种窗口配置各重复 $100$ 次，
+仿真结果与 Erlang--C 理论值的偏差均落在 $95\%$ 置信区间内，\textbf{模型与程序正确、结果可信}。
+在此基础上得到如下结论：
+
+\begin{enumerate}[label=(\arabic*), itemsep=3pt]
+  \item 服务窗口由 2 个增加到 3 个后，\textbf{顾客平均等待时间由 $3.280\ \mathrm{min}$ 降到
+        $0.400\ \mathrm{min}$，降低 $87.8\%$}（理论值 $3.214 \to 0.395\ \mathrm{min}$）；
+        \textbf{平均排队长度由 $1.977$ 人降到 $0.241$ 人}；排队概率由 $64.2\%$ 降到 $23.6\%$；
+  \item \textbf{单窗口利用率由 $0.7498$ 降到 $0.4998$，降低 $25.0$ 个百分点}，即新增窗口
+        平均有一半时间空闲；
+  \item 造成上述变化的原因是：窗口增加使系统总服务能力 $c\srv$ 由 $0.80$ 提高到
+        $1.20$ 人/min（提高 $50\%$），而到达率不变，使负荷率由 $0.75$ 降到 $0.50$；
+        排队指标对负荷率是强非线性的（$\Lq$ 正比于 $\rho/(1-\rho)$，该因子由 $3.0$ 降至
+        $1.0$），因此等待时间的降幅（$87.8\%$）远大于服务能力的增幅（$50\%$）；
+  \item 单窗口利用率的下降表明，等待时间的改善是以服务能力冗余为代价换来的，二者构成
+        典型的权衡关系；且当 $\rho$ 降到 $0.5$ 以下后这种交换的收益迅速趋零
+        （由 3 个窗口增至 4 个仅再降 $0.32\ \mathrm{min}$）；
+  \item 实际排班建议采取“\textbf{高峰开 3 个窗口、平峰开 2 个窗口}”的弹性策略，
+        兼顾顾客等待体验与人力利用率；若到达率升至 $0.8$ 人/min 以上，
+        则必须保证至少 3 个窗口常开以避免系统不稳定。
+\end{enumerate}
+
+%=============================================================================
+\appendix
+\section{提交文件清单与运行方法}
+%=============================================================================
+
+\begin{table}[H]
+  \centering
+  \caption{提交文件清单}
+  \label{tab:files}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}p{3.5cm}p{11.4cm}@{}}
+    \toprule
+    文件 & 说明 \\
+    \midrule
+    \texttt{bank\_queue.m}       & 离散事件仿真程序：参数设置、两种窗口配置各 100 次重复实验、
+                                   Erlang--C 理论值计算、结果对照表与绘图 \\
+    \texttt{bank\_queue\_fig1}   & 图 1：平均等待时间对比（2 个窗口 vs 3 个窗口，仿真 vs 理论） \\
+    \texttt{bank\_queue\_fig2}   & 图 2：单窗口利用率对比 \\
+    \texttt{bank\_queue\_fig3}   & 图 3：平均等待时间随窗口数的变化（收益递减） \\
+    \texttt{report\_bank\_queue} & 本报告（\LaTeX{} 源文件） \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  {\footnotesize 注：以上图片文件名后缀均为 \texttt{.png}。}
+\end{table}
+
+\textbf{运行方法：}在 MATLAB 中把当前文件夹设为程序所在文件夹，运行 \texttt{bank\_queue}。
+程序固定了随机数种子（到达流种子为 $7919r$、服务流种子为 $7919r + 7919$，$r$ 为重复序号），
+因此本文报告中的数值可完全复现。
+
+\section{MATLAB 程序 \texttt{bank\_queue.m}}\label{sec:listing}
+
+\begin{lstlisting}[language=Matlab, label={code:bank}, caption={\texttt{bank\_queue.m}：两种窗口配置的离散事件仿真、理论对照与绘图}]
+clear; clc; close all;
+
+here = fileparts(mfilename('fullpath'));
+
+lambda  = 0.6;
+mu      = 0.4;
+T       = 2000;
+warm    = 0.1;
+reps    = 100;
+windows = [2 3];
+
+nc = numel(windows);
+Wq_sim = zeros(nc,1); Wq_ci = zeros(nc,1); rho_sim = zeros(nc,1); Lq_sim = zeros(nc,1); Pw_sim = zeros(nc,1);
+Wq_th  = zeros(nc,1); rho_th  = zeros(nc,1); Lq_th  = zeros(nc,1); Pw_th  = zeros(nc,1);
+
+fprintf('\n银行排队系统仿真（M/M/c）\n');
+fprintf('到达率 lambda = %.2f 人/min，单窗口服务率 mu = %.2f 人/min，系统总服务能力 c*mu = %.2f 人/min\n', lambda, mu, 2*mu);
+fprintf('单次仿真时长 %d min，重复 %d 次，前 %.0f%% 作为预热期丢弃\n\n', T, reps, warm*100);
+
+for k = 1:nc
+    c = windows(k);
+    w = zeros(reps,1); u = zeros(reps,1); l = zeros(reps,1); p = zeros(reps,1);
+    for r = 1:reps
+        [w(r), u(r), l(r), p(r)] = simq(lambda, mu, c, T, warm, 7919*r);
+    end
+    Wq_sim(k)  = mean(w);
+    Wq_ci(k)   = 1.96*std(w)/sqrt(reps);
+    rho_sim(k) = mean(u);
+    Lq_sim(k)  = mean(l);
+    Pw_sim(k)  = mean(p);
+    [rho_th(k), Lq_th(k), Wq_th(k), Pw_th(k)] = mmc(lambda, mu, c);
+end
+
+fprintf('             平均等待时间 Wq / min        平均排队长度 Lq / 人      单窗口利用率 rho          排队概率\n');
+fprintf(' 窗口数     仿真值(95%%半宽)   理论值     仿真      理论       仿真      理论        仿真     理论\n');
+for k = 1:nc
+    fprintf('   %d        %7.3f(+-%.3f)   %7.3f   %7.3f   %7.3f    %7.4f   %7.4f    %6.3f   %6.3f\n', ...
+        windows(k), Wq_sim(k), Wq_ci(k), Wq_th(k), Lq_sim(k), Lq_th(k), rho_sim(k), rho_th(k), Pw_sim(k), Pw_th(k));
+end
+
+fprintf('\n仿真可信度校验：\n');
+for k = 1:nc
+    d = abs(Wq_sim(k) - Wq_th(k));
+    if d <= Wq_ci(k)
+        fprintf('  %d 个窗口：仿真值与理论值之差 %.3f min，在 95%% 置信半宽 %.3f min 之内，验证通过\n', windows(k), d, Wq_ci(k));
+    else
+        fprintf('  %d 个窗口：仿真值与理论值相差 %.1f%%，建议增大 reps 或 T 后重跑\n', windows(k), 100*d/Wq_th(k));
+    end
+end
+
+fprintf('\n窗口数由 2 增加到 3 的变化：\n');
+fprintf('  平均等待时间   %.3f  ->  %.3f min   降低 %.1f%%\n', Wq_sim(1), Wq_sim(2), 100*(Wq_sim(1)-Wq_sim(2))/Wq_sim(1));
+fprintf('  平均排队长度   %.3f  ->  %.3f 人    降低 %.1f%%\n', Lq_sim(1), Lq_sim(2), 100*(Lq_sim(1)-Lq_sim(2))/Lq_sim(1));
+fprintf('  单窗口利用率   %.4f ->  %.4f      降低 %.1f 个百分点\n', rho_sim(1), rho_sim(2), 100*(rho_sim(1)-rho_sim(2)));
+fprintf('  总服务能力     %.2f  ->  %.2f 人/min   （lambda = %.2f 人/min 不变）\n', 2*mu, 3*mu, lambda);
+
+lbl = arrayfun(@(c) sprintf('%d 个窗口', c), windows, 'UniformOutput', false);
+
+figure('Color', 'w', 'Position', [100 100 660 470])
+bar([Wq_sim Wq_th], 0.8)
+hold on
+errorbar(1:nc, Wq_sim, Wq_ci, 'k', 'LineStyle', 'none', 'LineWidth', 1.1)
+grid on
+box on
+set(gca, 'XTick', 1:nc, 'XTickLabel', lbl)
+xlabel('服务窗口数量')
+ylabel('平均等待时间 / min')
+legend('仿真值', '理论值', 'Location', 'northeast')
+title('图1  平均等待时间：2 个窗口与 3 个窗口对比')
+exportgraphics(gcf, fullfile(here, 'bank_queue_fig1.png'), 'Resolution', 200)
+
+figure('Color', 'w', 'Position', [100 100 660 470])
+bar([rho_sim rho_th], 0.8)
+grid on
+box on
+set(gca, 'XTick', 1:nc, 'XTickLabel', lbl)
+xlabel('服务窗口数量')
+ylabel('单窗口利用率 \rho')
+ylim([0 1])
+legend('仿真值', '理论值', 'Location', 'northeast')
+title('图2  单窗口利用率：2 个窗口与 3 个窗口对比')
+exportgraphics(gcf, fullfile(here, 'bank_queue_fig2.png'), 'Resolution', 200)
+
+cc = 2:8;
+Wq_curve = zeros(size(cc));
+fprintf('\n不同窗口数下的理论值（说明收益递减，可作报告附录）：\n');
+fprintf('   c      rho        Lq       Wq/min\n');
+for i = 1:numel(cc)
+    [rc, lc, wc] = mmc(lambda, mu, cc(i));
+    Wq_curve(i) = wc;
+    fprintf('%4d   %6.4f   %7.4f   %8.4f\n', cc(i), rc, lc, wc);
+end
+
+figure('Color', 'w', 'Position', [100 100 660 470])
+plot(cc, Wq_curve, 'k-o', 'LineWidth', 1.4, 'MarkerFaceColor', 'w')
+hold on
+plot(windows, Wq_sim, 'rs', 'MarkerSize', 9, 'LineWidth', 1.6)
+grid on
+box on
+xlabel('服务窗口数量 c')
+ylabel('平均等待时间 / min')
+legend('理论曲线 M/M/c', '仿真实测点', 'Location', 'northeast')
+title('图3  平均等待时间随窗口数的变化：收益递减')
+exportgraphics(gcf, fullfile(here, 'bank_queue_fig3.png'), 'Resolution', 200)
+
+fprintf('\n三张图已保存到：%s\n\n', here);
+
+function [Wq, util, Lq, Pw] = simq(lambda, mu, c, T, warm, seed)
+sa = RandStream('mt19937ar', 'Seed', seed);
+ss = RandStream('mt19937ar', 'Seed', seed + 7919);
+t0 = warm*T;
+idle = nan(1, c);
+q = [];
+W = [];
+busy = 0;
+areaQ = 0;
+nWait = 0;
+t = 0;
+nextArr = t - log(rand(sa))/lambda;
+
+while true
+    tNext = min([nextArr, idle]);
+    if tNext > T
+        break
+    end
+    len = numel(q);
+    if len > 0
+        span = tNext - max(t, t0);
+        if span > 0
+            areaQ = areaQ + len*span;
+        end
+    end
+    t = tNext;
+    idle(idle <= t) = nan;
+
+    if t == nextArr
+        q(end+1) = t;
+        nextArr = t - log(rand(sa))/lambda;
+    end
+
+    while any(isnan(idle)) && ~isempty(q)
+        j = find(isnan(idle), 1);
+        arr = q(1);
+        q(1) = [];
+        if arr >= t0
+            W(end+1) = t - arr;
+            if t > arr
+                nWait = nWait + 1;
+            end
+        end
+        st = -log(rand(ss))/mu;
+        idle(j) = t + st;
+        busy = busy + max(0, min(t + st, T) - max(t, t0));
+    end
+end
+
+span2 = T - t0;
+Wq = mean(W);
+util = busy/(c*span2);
+Lq = areaQ/span2;
+Pw = nWait/max(numel(W), 1);
+end
+
+function [rho, Lq, Wq, Pw] = mmc(lambda, mu, c)
+a = lambda/mu;
+rho = lambda/(c*mu);
+s = 0;
+for n = 0:c-1
+    s = s + a^n/factorial(n);
+end
+s = s + a^c/factorial(c)/(1-rho);
+P0 = 1/s;
+Pw = a^c/(factorial(c)*(1-rho))*P0;
+Lq = Pw*rho/(1-rho);
+Wq = Lq/lambda;
+end
+\end{lstlisting}
+
+\section{理论值随窗口数变化的完整数据}
+
+\begin{table}[H]
+  \centering
+  \caption{$\arr = 0.6$、$\srv = 0.4$ 时不同窗口数下的理论指标}
+  \label{tab:full}
+  \small
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    $c$ & $\rho$ & $\Pw$ & $\Lq$/人 & $\Wq$/min & $W$/min \\
+    \midrule
+    $2$ & $0.7500$ & $0.6429$ & $1.9286$ & $3.2143$ & $5.7143$ \\
+    $3$ & $0.5000$ & $0.2368$ & $0.2368$ & $0.3947$ & $2.8947$ \\
+    $4$ & $0.3750$ & $0.0748$ & $0.0449$ & $0.0748$ & $2.5748$ \\
+    $5$ & $0.3000$ & $0.0214$ & $0.0092$ & $0.0153$ & $2.5153$ \\
+    $6$ & $0.2500$ & $0.0059$ & $0.0020$ & $0.0033$ & $2.5033$ \\
+    $7$ & $0.2143$ & $0.0016$ & $0.0004$ & $0.0007$ & $2.5007$ \\
+    $8$ & $0.1875$ & $0.0004$ & $0.0001$ & $0.0002$ & $2.5002$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+由表 \ref{tab:full} 可见，平均逗留时间 $W = \Wq + 1/\srv$ 的下界为服务时间本身
+$1/\srv = 2.5\ \mathrm{min}$，窗口数增加只能使等待时间趋近于零而无法再降低服务时间，
+这也是收益递减的另一种表述。
+
+\end{document}

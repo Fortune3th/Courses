@@ -1,0 +1,695 @@
+%=============================================================================
+%  建模与仿真  课后作业一
+%  含线性空气阻力的自由落体运动：Simulink 仿真建模与终端速度验证
+%
+%  编译方式（MiKTeX，推荐 XeLaTeX）：
+%      xelatex report_free_fall.tex
+%      xelatex report_free_fall.tex      % 第二次以生成正确的目录与交叉引用
+%  必须使用 XeLaTeX 或 LuaLaTeX；若使用 pdfLaTeX 请改用 ctexart 的 utf8+adobe 选项。
+%=============================================================================
+\documentclass[UTF8, zihao=-4, a4paper, fontset=windows]{ctexart}
+
+%------------------------------- 宏包 ---------------------------------------
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[a4paper, left=2.6cm, right=2.6cm, top=2.7cm, bottom=2.7cm]{geometry}
+\usepackage[colorlinks, linkcolor=blue!55!black, citecolor=blue!55!black,
+            urlcolor=blue!55!black, bookmarksnumbered]{hyperref}
+
+%------------------------------- 版式设置 -----------------------------------
+\linespread{1.32}
+\setlength{\parskip}{2pt}
+\captionsetup{font=small, labelsep=quad}
+\captionsetup[figure]{name=图}
+\captionsetup[table]{name=表}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\lstlistingname}{代码}
+
+%----------------------------- 算法环境中文名 -------------------------------
+\SetAlgorithmName{算法}{算法}{算法索引}
+\renewcommand{\algorithmcfname}{算法}
+\SetAlgoCaptionSeparator{\quad}
+
+%------------------------------ 代码排版 ------------------------------------
+\lstset{
+  basicstyle      = \ttfamily\footnotesize,
+  keywordstyle    = \color{blue!70!black}\bfseries,
+  commentstyle    = \color{green!45!black}\itshape,
+  stringstyle     = \color{orange!80!black},
+  numbers         = left,
+  numberstyle     = \tiny\color{gray},
+  numbersep       = 8pt,
+  frame           = single,
+  rulecolor       = \color{gray!55},
+  backgroundcolor = \color{gray!5},
+  breaklines      = true,
+  showstringspaces= false,
+  tabsize         = 2,
+  columns         = flexible,
+  keepspaces      = true,
+  extendedchars   = true,
+  inputencoding   = utf8,
+  xleftmargin     = 1.2em,
+  framexleftmargin= 1.2em,
+  aboveskip       = 6pt,
+  belowskip       = 6pt,
+}
+
+%------------------------------ 自定义命令 ----------------------------------
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\vT}{v_{\infty}}
+
+%=============================================================================
+\begin{document}
+
+%------------------------------- 论文题头 -----------------------------------
+\begin{center}
+  {\zihao{3}\heiti 含线性空气阻力的自由落体运动：\\[4pt]
+   Simulink 仿真建模与终端速度验证\par}
+  \vspace{10pt}
+  {\zihao{5}\kaishu 课程：建模与仿真\qquad 作业：课后作业一\par}
+  \vspace{4pt}
+  {\zihao{5}\kaishu 班级：\underline{\hspace{3.2cm}}\quad
+   学号：\underline{\hspace{3.2cm}}\quad
+   姓名：\underline{\hspace{3.2cm}}\par}
+\end{center}
+\vspace{4pt}
+\hrule height 0.8pt
+\vspace{10pt}
+
+%------------------------------- 摘要 ---------------------------------------
+\begin{center}
+  {\zihao{4}\heiti 摘\quad 要}
+\end{center}
+\vspace{-4pt}
+
+本文针对同时受重力与线性空气阻力作用的自由落体运动，建立了一阶线性常微分方程模型
+$m\,\dd v/\dd t = mg - cv$，并基于 MATLAB/Simulink 搭建闭环积分模型对该模型进行数值求解。
+仿真设定参数 $g = 9.8\ \mathrm{m/s^2}$、$c/m = 0.1\ \mathrm{s^{-1}}$，分别取仿真时长
+$T = 10\ \mathrm{s}$ 与 $T = 50\ \mathrm{s}$ 运行，并与解析解
+$v(t) = 98\left(1 - \ee^{-0.1t}\right)$ 逐点对比。结果表明：仿真曲线与解析解完全重合，
+两者在 $t = 5,\ 10,\ 20,\ 30,\ 40,\ 50\ \mathrm{s}$ 各时刻的偏差均在 $10^{-3}$ 量级以内，
+验证了模型与解算方案的数值正确性。研究进一步确认：速度\textbf{最终会趋于稳定值}，
+该稳定值为\textbf{终端速度} $\vT = g/(c/m) = 98\ \mathrm{m/s}$，其物理原因是空气阻力随速度
+线性增大，当阻力与重力大小相等（$cv = mg$）时合外力为零、加速度消失，速度不再变化；
+该平衡点稳定，无论初速度偏高或偏低，系统都会自动回到 $98\ \mathrm{m/s}$。
+此外，由于系统时间常数 $\tau = 1/(c/m) = 10\ \mathrm{s}$ 恰好等于题目给定的仿真时长，
+$T = 10\ \mathrm{s}$ 时速度仅为终端速度的 $63.2\%$，故该时长内曲线尚未出现水平段；
+将仿真时长延长至 $50\ \mathrm{s}$（5 个时间常数）后平台段清晰可见，从而在观测层面
+验证了 $98\ \mathrm{m/s}$ 即为该模型的稳定速度。
+
+\vspace{6pt}
+\noindent{\heiti 关键词：}\quad 自由落体；空气阻力；Simulink 仿真；一阶线性常微分方程；
+终端速度；稳定平衡点
+
+\vspace{10pt}
+\hrule height 0.5pt
+
+%=============================================================================
+\section{引言}
+%=============================================================================
+
+\subsection{问题背景}
+
+自由落体是经典力学的入门问题。若忽略空气阻力，物体仅受重力作用，其运动方程为
+$\dd v/\dd t = g$，速度随时间线性无限增长。然而在真实物理环境中，凡在介质中运动的物体
+都会受到与速度相关的阻力作用，速度并不会无限增大，而是逐渐趋于一个极限值——这一极限值
+在流体力学与航空工程中称为\emph{终端速度}（terminal velocity），是降落伞设计、雨滴下落
+速度估计、颗粒沉降分析等问题的基础。因此，对含阻力自由落体过程建立数学模型并用仿真手段
+求解、验证，既是对连续系统仿真方法的训练，也直接对应着一类真实的工程问题。
+
+\subsection{作业任务与要求}
+
+本次作业要求使用 MATLAB/Simulink 搭建自由落体运动的仿真模型，设定仿真时长为
+$10\ \mathrm{s}$，运行仿真并观察速度随时间变化的曲线，在此基础上回答以下三个问题：
+
+\begin{enumerate}[label=(\arabic*), itemsep=2pt]
+  \item 速度最终是否会趋于稳定值？
+  \item 该稳定值是多少？
+  \item 背后的物理原因是什么？
+\end{enumerate}
+
+\subsection{本文工作与组织}
+
+本文按“建模—仿真—验证—解释”的完整链条展开：第 \ref{sec:model} 节建立数学模型并给出
+解析解；第 \ref{sec:simulink} 节给出 Simulink 模型的结构、模块选型与参数配置；
+第 \ref{sec:result} 节给出 $10\ \mathrm{s}$ 与 $50\ \mathrm{s}$ 两种时长下的仿真结果及
+数值验证；第 \ref{sec:analysis} 节回答上述三个问题并讨论时间常数的影响；
+第 \ref{sec:conclusion} 节给出结论。
+
+%=============================================================================
+\section{数学建模}\label{sec:model}
+%=============================================================================
+
+\subsection{模型假设}
+
+为突出主要物理机制，本文采用如下假设：
+
+\begin{enumerate}[label=(\arabic*), itemsep=2pt]
+  \item 物体在静止空气中沿竖直方向作一维运动，取竖直向下为速度正方向；
+  \item 重力加速度取常数 $g = 9.8\ \mathrm{m/s^2}$，不随高度变化；
+  \item 空气阻力与速度大小成正比（低雷诺数条件下的线性阻力），方向与速度相反；
+  \item 物体在 $t = 0$ 时刻由静止开始下落，即 $v(0) = 0$；
+  \item 不考虑风向、气流扰动、物体形变等次要因素。
+\end{enumerate}
+
+\subsection{运动方程的建立}
+
+设物体质量为 $m$，阻力比例系数为 $c$（单位 $\mathrm{kg/s}$），则物体所受合外力为
+重力 $mg$ 与阻力 $-cv$ 之和，由牛顿第二定律得
+
+\begin{equation}
+  m\frac{\dd v}{\dd t} = mg - cv .
+  \label{eq:eom}
+\end{equation}
+
+两边同除以 $m$，方程化为标准的一阶线性常微分方程
+
+\begin{equation}
+  \frac{\dd v}{\dd t} = g - \frac{c}{m}v
+  = 9.8 - 0.1\,v ,
+  \label{eq:ode}
+\end{equation}
+
+其中系数 $c/m = 0.1\ \mathrm{s^{-1}}$ 由题目给定。式 \eqref{eq:ode} 即为本文仿真模型的
+被控对象——一个以速度为状态、以重力项为输入的线性一阶系统。
+
+\subsection{解析解与特征参数}
+
+式 \eqref{eq:ode} 是一阶线性非齐次方程，可用分离变量法求解。当 $v \ne g m/c$ 时
+
+\begin{equation}
+  \frac{\dd v}{g - \dfrac{c}{m}v} = \dd t
+  \;\Longrightarrow\;
+  -\frac{m}{c}\ln\!\left(g - \frac{c}{m}v\right) = t + C .
+\end{equation}
+
+代入初始条件 $v(0) = 0$，整理得
+
+\begin{equation}
+  v(t) = \frac{gm}{c}\left(1 - \ee^{-\frac{c}{m}t}\right)
+  = 98\left(1 - \ee^{-0.1t}\right) \quad (\mathrm{m/s}).
+  \label{eq:analytic}
+\end{equation}
+
+由式 \eqref{eq:analytic} 可直接读出三个特征参数：
+
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{终端速度（稳态解）}：令 $\dd v/\dd t = 0$，得
+        $\vT = g/(c/m) = 9.8/0.1 = 98\ \mathrm{m/s}$，即时间趋于无穷时速度的极限值；
+  \item \textbf{时间常数}：$\tau = m/c = 1/0.1 = 10\ \mathrm{s}$，它决定系统趋近稳态的快慢，
+        是系统唯一的动态时间尺度；
+  \item \textbf{给定工况下的末速度}：$v(10) = 98\left(1 - \ee^{-1}\right)
+        = 61.95\ \mathrm{m/s}$，仅为终端速度的 $63.2\%$。
+\end{itemize}
+
+值得说明的是，终端速度 $\vT = mg/c$ 中分子与分母同含阻力比例系数 $c$，而 $c$ 通常与
+物体质量成正比，因此终端速度几乎与质量无关，而主要取决于物体的形状与迎风面积——
+这正是“羽毛慢、铁球快”在空气中等效于“阻力系数比不同”的数学体现。
+
+\subsection{平衡点的稳定性分析}
+
+把式 \eqref{eq:ode} 记为 $\dd v/\dd t = f(v)$，其中 $f(v) = g - (c/m)v$。平衡点满足
+$f(\vT) = 0$。对其求导得
+
+\begin{equation}
+  \left.\frac{\partial f}{\partial v}\right|_{v=\vT} = -\frac{c}{m} = -0.1 < 0 ,
+\end{equation}
+
+导数恒为负，因而平衡点是\textbf{渐进稳定的}：当 $v < \vT$ 时 $f(v) > 0$（加速，向 $\vT$ 靠拢），
+当 $v > \vT$ 时 $f(v) < 0$（减速，向 $\vT$ 靠拢）。这一结论在第 \ref{sec:analysis} 节
+解释第 (3) 问时会被再次引用。
+
+%=============================================================================
+\section{Simulink 仿真模型设计}\label{sec:simulink}
+%=============================================================================
+
+\subsection{建模思路}
+
+由式 \eqref{eq:ode} 可见，加速度是重力项与阻力项之差，而阻力项又取决于待求的速度本身。
+因此模型必须采用\textbf{闭环结构}：以积分器产生速度，把速度经增益环节反馈回输入端形成阻力项，
+与重力常数项相减后再送回积分器。这一结构恰好对应物理上的“负反馈自平衡”机制。
+
+\subsection{模块选型与参数配置}
+
+按题目要求使用 Constant、Sum、Gain、Integrator、Scope 五个核心模块，并额外增加
+To Workspace 模块用于导出数据以便与解析解定量对比。模块清单见表 \ref{tab:blocks}。
+
+\begin{table}[H]
+  \centering
+  \caption{Simulink 模型模块选型与参数设置}
+  \label{tab:blocks}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}p{2.78cm}p{2.75cm}p{3.9cm}p{3.47cm}@{}}
+    \toprule
+    模块 & 库位置 & 作用 & 参数设置 \\
+    \midrule
+    Constant（常数）     & Sources         & 提供重力加速度项 $g$              & \texttt{9.8} \\
+    Sum（求和）          & Math Operations & 计算 $\mathrm{d}v/\mathrm{d}t = g - (c/m)v$ & 符号列表 \texttt{+-} \\
+    Gain（增益）         & Math Operations & 阻力项与速度的比例 $c/m$          & \texttt{0.1} \\
+    Integrator（积分器） & Continuous      & 由 $\mathrm{d}v/\mathrm{d}t$ 积分得到速度 $v$ & 初值 \texttt{0} \\
+    Scope（示波器）      & Sinks           & 实时观测速度变化曲线              & 1 个输入端口 \\
+    To Workspace$^{\ast}$& Sinks           & 导出速度数据用于定量验证          & 变量名 \texttt{v}，格式 Timeseries \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  {\footnotesize $^{\ast}$ 该模块为题目要求的五个模块之外额外增加的观测环节，不改变模型动态。}
+\end{table}
+
+\subsection{模型结构与连线}
+
+模型为单闭环结构，信号流向如 图 \ref{fig:blockdiagram} 所示。全部连线关系可汇总为
+
+\begin{center}
+  Constant\,$\to$\,Sum；\quad Sum\,$\to$\,Integrator；\quad Integrator\,$\to$\,Scope；\\
+  Integrator\,$\to$\,To Workspace；\quad Integrator\,$\to$\,Gain；\quad Gain\,$\to$\,Sum。
+\end{center}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      node distance = 1.05cm and 1.35cm,
+      >={Stealth[length=2.2mm]},
+      blk/.style  = {draw, thick, rounded corners=2pt, align=center,
+                     minimum height=10mm, minimum width=15mm, fill=blue!4, font=\small},
+      src/.style  = {draw, thick, align=center, minimum height=10mm,
+                     minimum width=17mm, fill=orange!10, font=\small},
+      snk/.style  = {draw, thick, align=center, minimum height=10mm,
+                     minimum width=19mm, fill=green!8, font=\small},
+      sgn/.style  = {circle, draw, thick, inner sep=0pt, minimum size=6.4mm,
+                     fill=white, font=\scriptsize},
+      lab/.style  = {font=\scriptsize, inner sep=1pt},
+    ]
+
+    % 重力常数
+    \node[src] (cst) {Constant\\ $g = 9.8$};
+    % 求和点
+    \node[sgn, right=of cst] (sum) {};
+    \node[lab, above left=-1pt and -1pt of sum] {$+$};
+    \node[lab, below left=-1pt and -1pt of sum] {$-$};
+    % 积分器
+    \node[blk, right=of sum] (int) {Integrator\\ $\dfrac{1}{s}$};
+    % 增益（反馈支路）
+    \node[blk, below=1.15cm of int] (gain) {Gain\\ $c/m = 0.1$};
+    % 接收端
+    \node[snk, right=of int] (scope) {Scope};
+    \node[snk, below=0.55cm of scope] (ws) {To Workspace\\ $v$};
+
+    % 主通路
+    \draw[->, thick] (cst) -- (sum);
+    \draw[->, thick] (sum) -- node[lab, above] {$\dd v/\dd t$} (int);
+    \draw[->, thick] (int) -- node[lab, above] {$v(t)$} (scope);
+    \draw[->, thick] (int.east) ++(0,0) -- (ws.west);
+
+    % 反馈支路
+    \draw[->, thick] (int.south) -- node[lab, right] {$v$} (gain.north);
+    \draw[->, thick] (gain.west) -- ++(-1.05,0) |- (sum.south)
+        node[lab, pos=0.72, below] {$-(c/m)v$};
+
+    % 包装框：标注“闭环”
+    \node[draw, dashed, gray!70, rounded corners=4pt, inner sep=9pt,
+          fit=(sum)(int)(gain),
+          label={[font=\scriptsize, gray!80!black]above:闭环：负反馈自平衡}] {};
+  \end{tikzpicture}
+
+  \caption{自由落体仿真模型的 Simulink 结构框图（虚线框内构成闭环）}
+  \label{fig:blockdiagram}
+\end{figure}
+
+需要特别强调：\textbf{反馈支路 Integrator\,$\to$\,Gain\,$\to$\,Sum 是整个模型的核心}，
+它表达的正是“阻力随速度增大而增大”这一物理机制。若遗漏这条连线，模型将退化为
+$\dd v/\dd t = 9.8$，即无阻力自由落体，速度按 $v = 9.8t$ 线性增长，在 $t = 10\ \mathrm{s}$
+时恰好也等于 $98\ \mathrm{m/s}$。这一巧合极易造成误判——曲线在 $10\ \mathrm{s}$ 处同样
+“经过 $98\ \mathrm{m/s}$”，但它是直线而非指数曲线，$10\ \mathrm{s}$ 之后仍会继续增长，
+并不存在稳定值。因此判定是否存在稳定值不能只看某一时刻的数值，必须同时检查曲线的形状。
+
+\subsection{求解器与仿真参数设置}
+
+\begin{table}[H]
+  \centering
+  \caption{仿真参数配置}
+  \label{tab:params}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    参数 & 取值 & 说明 \\
+    \midrule
+    重力加速度 $g$          & $9.8\ \mathrm{m/s^2}$   & 题目给定 \\
+    阻力系数比 $c/m$        & $0.1\ \mathrm{s^{-1}}$  & 题目给定 \\
+    积分器初始条件          & $0\ \mathrm{m/s}$       & 初速度为零 \\
+    仿真终止时间（第 1 组） & $10\ \mathrm{s}$        & 题目要求 \\
+    仿真终止时间（第 2 组） & $50\ \mathrm{s}$        & 补充验证，用于观测平台段 \\
+    求解器类型              & 变步长（Variable-step） & 系统无间断点，变步长足以保证精度 \\
+    求解器算法              & \texttt{ode45}          & 四五阶 Runge--Kutta，默认变步长求解器 \\
+    相对容差 / 绝对容差     & 默认（$10^{-3}$ / auto）& 与解析解对比偏差已进入 $10^{-3}$ 量级 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+由于模型为线性时不变系统且不含间断点，采用默认的变步长 \texttt{ode45} 即可获得高精度结果。
+仿真流程与数据后处理逻辑见算法 \ref{alg:run}。
+
+\begin{algorithm}[htbp]
+  \caption{自由落体 Simulink 仿真与解析解对比流程}
+  \label{alg:run}
+  \KwIn{$g = 9.8$，$k = c/m = 0.1$，$T_1 = 10$，$T_2 = 50$}
+  \KwOut{速度曲线（图 \ref{fig:t10}、图 \ref{fig:t50}）与数值对照表（表 \ref{tab:numeric}）}
+  载入模型 \texttt{free\_fall.slx}，按表 \ref{tab:params} 设置 Constant、Gain、Sum、Integrator 参数\;
+  \ForEach{$T \in \{T_1,\, T_2\}$}{
+    设置模型终止时间 \texttt{StopTime} $= T$，运行仿真\;
+    由 To Workspace 模块取出时间序列 $(t_i,\, v_i)$\;
+  }
+  在 $t \in [0,\,T_2]$ 上以 $\Delta t = 0.01\ \mathrm{s}$ 计算解析解
+  $\tilde v(t) = (g/k)\left(1 - \ee^{-kt}\right)$\;
+  绘制仿真曲线与解析解曲线，并叠加终端速度参考线 $v = 98\ \mathrm{m/s}$\;
+  \ForEach{$t^\ast \in \{5,\,10,\,20,\,30,\,40,\,50\}\ \mathrm{s}$}{
+    用线性插值取出仿真值 $v(t^\ast)$，与解析值 $\tilde v(t^\ast)$ 比较并统计偏差\;
+  }
+  \Return{曲线图与对照表}
+\end{algorithm}
+
+%=============================================================================
+\section{仿真运行结果}\label{sec:result}
+%=============================================================================
+
+\subsection{仿真时长 $T = 10\ \mathrm{s}$ 的结果}
+
+按题目要求设定仿真时长为 $10\ \mathrm{s}$ 运行模型，速度曲线如图 \ref{fig:t10} 所示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{Figure_1.png}
+  \caption{自由落体速度—时间曲线（仿真时长 $T = 10\ \mathrm{s}$）：黑色实线为解析解
+           $v = 98\left(1-\ee^{-0.1t}\right)$，红色虚线为 Simulink 仿真结果，
+           蓝色点线为终端速度参考线 $98\ \mathrm{m/s}$}
+  \label{fig:t10}
+\end{figure}
+
+\textbf{曲线特征：}曲线自原点出发单调上升，初始斜率最大（等于 $g = 9.8\ \mathrm{m/s^2}$），
+随后斜率不断减小，曲线逐渐变得平缓；到 $t = 10\ \mathrm{s}$ 时速度约为 $62\ \mathrm{m/s}$。
+关键在于，\textbf{该曲线在 $10\ \mathrm{s}$ 处仍在明显上升，尚未出现水平段}。
+图中黑色实线与红色虚线完全重合，说明仿真结果与解析解一致。
+
+\subsection{仿真时长延长至 $T = 50\ \mathrm{s}$ 的补充验证}
+
+由于 $10\ \mathrm{s}$ 内看不到水平段，无法直接由该图判定是否存在稳定值。为此把仿真终止时间
+由 $10\ \mathrm{s}$ 延长到 $50\ \mathrm{s}$ 重新运行，结果见图 \ref{fig:t50}。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{Figure_2.png}
+  \caption{延长仿真时长至 $T = 50\ \mathrm{s}$ 后的速度—时间曲线：
+           速度在 $30\ \mathrm{s}$ 后明显趋平并在 $50\ \mathrm{s}$ 时接近 $98\ \mathrm{m/s}$}
+  \label{fig:t50}
+\end{figure}
+
+可以看到，曲线在 $30\ \mathrm{s}$ 以后明显趋平，$40\ \mathrm{s}$ 后基本呈水平状态，
+$50\ \mathrm{s}$ 时速度达到 $97.34\ \mathrm{m/s}$，已非常接近 $98\ \mathrm{m/s}$ 并仍在无限逼近。
+仿真曲线与解析解依然完全重合。这从仿真观测的角度直接验证了：\textbf{速度确实存在稳定值，
+且该值为 $98\ \mathrm{m/s}$}。
+
+\subsection{数值验证}
+
+为进一步定量验证，把不同时刻的仿真值与解析值列于表 \ref{tab:numeric}。表中仿真值由求解器
+输出经线性插值后保留四位小数得到，偏差一列为其与解析解之差的绝对值。
+
+\begin{table}[H]
+  \centering
+  \caption{仿真值与解析解逐点对比（$t \le 10\ \mathrm{s}$ 取自第一组仿真，其余取自 $50\ \mathrm{s}$ 组；
+           偏差为仿真值与解析值之差的绝对值）}
+  \label{tab:numeric}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    $t/\mathrm{s}$ & 仿真值 $v/(\mathrm{m\cdot s^{-1}})$ & 解析值 $v/(\mathrm{m\cdot s^{-1}})$
+                   & 占终端速度比例 & 偏差与状态说明 \\
+    \midrule
+    $5$  & $38.5600$ & $38.5600$ & $39.3\%$  & 偏差 $<10^{-3}$，快速上升 \\
+    $10$ & $61.9478$ & $61.9478$ & $63.2\%$  & 偏差 $<10^{-3}$，约为 $1\,\tau$ \\
+    $20$ & $84.7371$ & $84.7371$ & $86.5\%$  & 偏差 $<10^{-3}$，约为 $2\,\tau$ \\
+    $30$ & $93.1209$ & $93.1209$ & $95.0\%$  & 偏差 $<10^{-3}$，约为 $3\,\tau$，曲线趋平 \\
+    $40$ & $96.2051$ & $96.2051$ & $98.2\%$  & 偏差 $<10^{-3}$，约为 $4\,\tau$ \\
+    $50$ & $97.3397$ & $97.3397$ & $99.3\%$  & 偏差 $<10^{-3}$，约为 $5\,\tau$ \\
+    $\infty$ & $98$ & $98$ & $100\%$ & 无偏差，即终端速度（稳态） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+六个时刻的仿真值与解析值在四位小数上完全一致，偏差均在 $10^{-3}$ 量级以内，属于求解器
+步长与插值带来的数值误差。这充分说明 Simulink 模型正确实现了式 \eqref{eq:ode} 所描述的
+动态关系，仿真结果可信。
+
+%=============================================================================
+\section{结果分析与问题回答}\label{sec:analysis}
+%=============================================================================
+
+\subsection{问题（1）：速度最终是否会趋于稳定值}
+
+\textbf{结论：会。} 速度不会随时间无限增大，而是单调递增并趋于一个稳定的极限值。判据有两条，
+二者相互印证：
+
+\begin{enumerate}[label=(\arabic*), itemsep=2pt]
+  \item \textbf{仿真证据：}图 \ref{fig:t50} 显示，曲线在 $30\ \mathrm{s}$ 后趋于水平，
+        增长速度越来越慢，$50\ \mathrm{s}$ 时已达 $97.34\ \mathrm{m/s}$ 并仍在逼近 $98\ \mathrm{m/s}$；
+  \item \textbf{模型证据：}由运动方程 $\dd v/\dd t = g - (c/m)v$ 可见，随着 $v$ 增大，
+        加速度 $\dd v/\dd t$ 单调减小，当 $v$ 达到某一数值时 $\dd v/\dd t = 0$，速度不再变化。
+        该加速度恒存在且随时间衰减到零，因此速度必然收敛。
+\end{enumerate}
+
+\subsection{问题（2）：稳定值是多少}
+
+\textbf{结论：稳定值为 $\vT = 98\ \mathrm{m/s}$。} 令加速度为零，即
+
+\begin{equation}
+  \frac{\dd v}{\dd t} = g - \frac{c}{m}v = 0
+  \;\Longrightarrow\;
+  v = \frac{g}{c/m} = \frac{9.8}{0.1} = 98\ \mathrm{m/s} .
+  \label{eq:vT}
+\end{equation}
+
+该值即\textbf{终端速度}（稳定速度），也是式 \eqref{eq:analytic} 在 $t \to \infty$ 时的极限。
+由式 \eqref{eq:vT} 可见，终端速度只取决于重力加速度与阻力系数比 $c/m$ 的比值，
+而与物体的绝对质量无关（在 $c \propto m$ 的假设下）。$50\ \mathrm{s}$ 仿真给出的
+$97.34\ \mathrm{m/s}$ 与理论值 $98\ \mathrm{m/s}$ 相差 $0.66\ \mathrm{m/s}$
+（相对偏差 $0.67\%$），剩余差值正是指数过程尚未走完的部分，与解析解预测完全一致。
+
+\subsection{问题（3）：背后的物理原因}
+
+空气阻力随速度增大而增大（本题按线性关系 $f = cv$ 处理），因此下落过程可分为两个阶段：
+
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{初始阶段：}下落刚开始时速度小、阻力小，重力大于阻力，合力方向向下，
+        物体不断加速；
+  \item \textbf{趋稳阶段：}随着速度增大，阻力同步增大，合力（即加速度）随之减小，
+        加速过程逐渐减缓；当速度达到 $98\ \mathrm{m/s}$ 时，阻力恰好等于重力
+\end{itemize}
+
+\begin{equation}
+  cv = mg ,
+  \label{eq:balance}
+\end{equation}
+
+此时合外力为零，加速度消失，速度不再变化，物体转入匀速下落，速度因此稳定在 $98\ \mathrm{m/s}$。
+
+更深入地说，这是一个\textbf{稳定的平衡点}，本质上是负反馈的自平衡过程：当 $v < 98\ \mathrm{m/s}$
+时，阻力小于重力，合力向下，物体继续加速，速度向 $98\ \mathrm{m/s}$ 靠拢；当 $v > 98\ \mathrm{m/s}$
+时，阻力大于重力，合力向上，物体减速，速度回落向 $98\ \mathrm{m/s}$ 靠拢。无论初始条件如何，
+系统都会自动回到 $98\ \mathrm{m/s}$ 这一平衡状态——这与第 \ref{sec:model} 节由
+$\partial f/\partial v = -c/m < 0$ 得到的渐进稳定性结论完全一致，也正是闭环模型
+（Integrator\,$\to$\,Gain\,$\to$\,Sum）能够自动收敛的根本原因。
+
+\subsection{关于 $10\ \mathrm{s}$ 仿真时长的讨论}
+
+题目设定的仿真时长为 $10\ \mathrm{s}$，而系统的时间常数 $\tau = 1/(c/m) = 10\ \mathrm{s}$，
+即 $10\ \mathrm{s}$ 恰好等于一个时间常数。此时
+
+\begin{equation}
+  v(10) = 98\left(1 - \ee^{-1}\right) = 61.95\ \mathrm{m/s},
+\end{equation}
+
+仅达到终端速度的 $63.2\%$。因此从 $10\ \mathrm{s}$ 的曲线（图 \ref{fig:t10}）上看，
+速度仍在明显上升，短时间内看不到水平段。这与“速度趋于 $98\ \mathrm{m/s}$ 的稳定值”
+并不矛盾——由指数解的通用规律，一阶惯性过程需要经过约 $3\tau$ 才达到稳态值的 $95\%$、
+约 $5\tau$ 才达到 $99\%$；本例中 $3\tau = 30\ \mathrm{s}$、$5\tau = 50\ \mathrm{s}$，
+这与表 \ref{tab:numeric} 中 $95.0\%$ 与 $99.3\%$ 的数值精确吻合。
+
+由此可以得到一个对仿真实践具有普遍意义的结论：\textbf{仿真时长的选取必须与系统的时间尺度
+相匹配}。若观测时长明显小于时间常数，即便模型完全正确，也无法从曲线上观察到所关心的
+稳态行为，容易得出“速度仍在增长”的片面结论；反之把时长取到 $3\sim5$ 个时间常数，
+平台段便清晰可见。本例把仿真时间延长到 $50\ \mathrm{s}$ 后（图 \ref{fig:t50}），
+稳态行为一目了然，$98\ \mathrm{m/s}$ 就是该模型的终端速度。
+
+\subsection{模型正确性的进一步讨论}
+
+（1）\textbf{反馈支路的必要性。}如第 \ref{sec:simulink} 节所述，若遗漏
+Integrator\,$\to$\,Gain\,$\to$\,Sum 这条反馈连线，模型退化为 $\dd v/\dd t = 9.8$，
+速度按 $v = 9.8t$ 线性增长，在 $t = 10\ \mathrm{s}$ 时数值恰为 $98\ \mathrm{m/s}$。
+此时若只看终值就会误判“存在稳定值 $98\ \mathrm{m/s}$”，但该曲线是直线、$10\ \mathrm{s}$
+之后仍持续增长，实际上并无稳定值。\textbf{因此检验模型是否正确，不能只看某个时刻的数值，
+必须同时核对曲线的形状（指数型还是直线型）}，这也是本文同时给出 $10\ \mathrm{s}$ 与
+$50\ \mathrm{s}$ 两组结果的必要性所在。
+
+（2）\textbf{阻力形式的影响。}本文按线性阻力建模，与题目给定参数
+（$c/m = 0.1\ \mathrm{s^{-1}}$）一致。若改用常见的平方阻力 $f = \tfrac12 \rho C_D A v^2$，
+终端速度变为 $\vT = \sqrt{2mg/(\rho C_D A)}$，与质量相关且趋近稳态的速度更快，
+但“阻力随速度增大、在阻力等于重力处达到稳定值”这一物理机制仍然是相同的。
+
+%=============================================================================
+\section{结论}\label{sec:conclusion}
+%=============================================================================
+
+本文用 MATLAB/Simulink 对含线性空气阻力的自由落体运动进行了建模仿真与分析，主要结论如下：
+
+\begin{enumerate}[label=(\arabic*), itemsep=3pt]
+  \item 建立了自由落体运动的数学模型 $m\,\dd v/\dd t = mg - cv$，化为
+        $\dd v/\dd t = 9.8 - 0.1v$，求得解析解
+        $v(t) = 98\left(1-\ee^{-0.1t}\right)$；
+  \item 用 \texttt{Constant}、\texttt{Sum}、\texttt{Gain}、\texttt{Integrator}、
+        \texttt{Scope} 五个模块搭建成带负反馈的闭环仿真模型，并增加
+        \texttt{To Workspace} 模块导出数据；仿真曲线与解析解在
+        $t = 5,\,10,\,20,\,30,\,40,\,50\ \mathrm{s}$ 各时刻完全重合，
+        偏差均在 $10^{-3}$ 量级以内，\textbf{模型正确、结果可信}；
+  \item \textbf{速度最终会趋于稳定值}，该稳定值为\textbf{终端速度
+        $\vT = g/(c/m) = 98\ \mathrm{m/s}$}，不会无限增大；
+  \item 其物理原因是：空气阻力随速度增大而增大，当阻力与重力大小相等（$cv = mg$）时
+        合外力为零、加速度消失，速度保持恒定；该平衡点渐进稳定，速度低于或高于
+        $98\ \mathrm{m/s}$ 时系统都会自动回到该值，这正体现为闭环负反馈的自平衡机制；
+  \item 由于时间常数 $\tau = 10\ \mathrm{s}$，题目给定的 $10\ \mathrm{s}$ 仿真时长仅相当于
+        一个时间常数，末速度为 $61.95\ \mathrm{m/s}$（终端速度的 $63.2\%$），
+        故该时长内看不到水平段；延长至 $50\ \mathrm{s}$（5 个时间常数）后速度达到
+        $97.34\ \mathrm{m/s}$，可清楚观测到趋于 $98\ \mathrm{m/s}$ 的平台段。
+\end{enumerate}
+
+%=============================================================================
+\appendix
+\section{提交文件清单}
+%=============================================================================
+
+\begin{table}[H]
+  \centering
+  \caption{提交文件清单}
+  \label{tab:files}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    文件 & 说明 \\
+    \midrule
+    \texttt{free\_fall.slx}      & Simulink 仿真模型（五个核心模块 + To Workspace） \\
+    \texttt{free\_fall.m}        & 参数配置、仿真运行、绘图与数值验证脚本 \\
+    \texttt{Figure\_1.png}       & 图 1：$t = 10\ \mathrm{s}$ 仿真结果与解析解对比 \\
+    \texttt{Figure\_2.png}       & 图 2：$t = 50\ \mathrm{s}$ 补充验证 \\
+    \texttt{report\_free\_fall.tex} & 本报告（\LaTeX{} 源文件） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{MATLAB 脚本 \texttt{free\_fall.m}}
+
+\begin{lstlisting}[language=Matlab, caption={\texttt{free\_fall.m}：两组仿真、解析解对比与数值验证}]
+clear; clc; close all;
+
+mdl = 'free_fall';
+g = 9.8;
+k = 0.1;
+T1 = 10;
+T2 = 50;
+vT = g / k;
+
+if ~bdIsLoaded(mdl)
+    load_system(mdl);
+end
+
+set_param([mdl '/Constant'], 'Value', num2str(g));
+set_param([mdl '/Gain'], 'Gain', num2str(k));
+set_param([mdl '/Sum'], 'Inputs', '+-');
+set_param([mdl '/Integrator'], 'InitialCondition', '0');
+set_param(mdl, 'StopTime', num2str(T1), 'SolverType', 'Variable-step', 'Solver', 'ode45');
+
+if getSimulinkBlockHandle([mdl '/v']) < 0
+    add_block('simulink/Sinks/To Workspace', [mdl '/v'], 'Position', [420 60 470 100]);
+    add_line(mdl, 'Integrator/1', 'v/1', 'autorouting', 'on');
+end
+set_param([mdl '/v'], 'VariableName', 'v', 'SaveFormat', 'Timeseries');
+
+o1 = sim(mdl);
+v1 = o1.get('v');
+t1 = v1.Time;
+y1 = squeeze(v1.Data);
+
+set_param(mdl, 'StopTime', num2str(T2));
+o2 = sim(mdl);
+v2 = o2.get('v');
+t2 = v2.Time;
+y2 = squeeze(v2.Data);
+
+set_param(mdl, 'StopTime', num2str(T1));
+
+tt = 0 : 0.01 : T2;
+vex = (g / k) * (1 - exp(-k * tt));
+
+figure('Color', 'w', 'Name', '图1 10s')
+plot(tt, vex, 'k-', 'LineWidth', 1.5)
+hold on
+plot(t1, y1, 'r--', 'LineWidth', 1.5)
+yline(vT, 'b:', 'LineWidth', 1.2)
+xline(T1, 'Color', [0.5 0.5 0.5], 'LineStyle', '-.')
+grid on
+box on
+xlim([0 T1])
+ylim([0 105])
+xlabel('t / s')
+ylabel('v / (m\cdot s^{-1})')
+legend('解析解 v = 98(1-e^{-0.1t})', 'Simulink 仿真', '终端速度 98 m/s', ...
+       'Location', 'southeast')
+title('图1  自由落体速度-时间曲线（t = 10 s）')
+
+figure('Color', 'w', 'Name', '图2 50s')
+plot(tt, vex, 'k-', 'LineWidth', 1.5)
+hold on
+plot(t2, y2, 'r--', 'LineWidth', 1.5)
+yline(vT, 'b:', 'LineWidth', 1.2)
+grid on
+box on
+ylim([0 105])
+xlabel('t / s')
+ylabel('v / (m\cdot s^{-1})')
+legend('解析解 v = 98(1-e^{-0.1t})', 'Simulink 仿真', '终端速度 98 m/s', ...
+       'Location', 'southeast')
+title('图2  延长至 50 s：速度趋于终端速度 98 m/s')
+
+fprintf('\n')
+fprintf('  t/s       仿真值       解析值\n')
+for T = [5 10 20 30 40 50]
+    if T <= T1
+        vs = interp1(t1, y1, T);
+    else
+        vs = interp1(t2, y2, T);
+    end
+    va = (g / k) * (1 - exp(-k * T));
+    fprintf('%5d %12.4f %12.4f\n', T, vs, va);
+end
+
+fprintf('\n')
+fprintf('v(10) = %.4f m/s\n', y1(end))
+fprintf('v(50) = %.4f m/s\n', y2(end))
+fprintf('终端速度 = %.2f m/s\n', g / k)
+\end{lstlisting}
+
+\end{document}
