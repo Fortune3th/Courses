@@ -1,0 +1,81 @@
+% svm: Linear SVM: maximum margin
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arr/.style={lw,->},
+  dart/.style={lw,{Stealth[length=2mm,width=1.55mm]}-{Stealth[length=2mm,width=1.55mm]}},
+  aux/.style={line width=0.55pt,draw=grayc},
+  ray/.style={line width=0.85pt,draw=rayc},
+  hot/.style={line width=0.85pt,draw=hotc},
+  ink/.style={line width=0.85pt,draw=black},
+  dotr/.style={circle,fill=hotc,inner sep=0.95pt},
+  dotb/.style={circle,fill=rayc,inner sep=0.95pt},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: two supporting planes and margin =================
+\pgfmathsetmacro{\phw}{-10}      % w direction (normal of decision boundary)
+\pgfmathsetmacro{\phu}{80}       % direction of decision boundary
+\coordinate (C0) at (46,26);
+\path (C0) ++(\phw:9.5mm) coordinate (Mp);      % point on w.x+b=+1
+\path (C0) ++({180+\phw}:9.5mm) coordinate (Mm);% point on w.x+b=-1
+
+\begin{scope}
+\clip (30,8) rectangle (62,44);
+% margin band (width 2/||w||)
+\draw[rayfill,line width=19mm] ($(C0)+(\phu:-30mm)$) -- ($(C0)+(\phu:30mm)$);
+% two supporting planes
+\draw[ray,line width=1.05pt,dash pattern=on 2.4pt off 1.6pt]
+  ($(Mp)+(\phu:-26mm)$) -- ($(Mp)+(\phu:26mm)$);
+\draw[hot,line width=1.05pt,dash pattern=on 2.4pt off 1.6pt]
+  ($(Mm)+(\phu:-26mm)$) -- ($(Mm)+(\phu:26mm)$);
+% decision boundary
+\draw[ink,line width=1.7pt] ($(C0)+(\phu:-26mm)$) -- ($(C0)+(\phu:26mm)$);
+\end{scope}
+
+% support vectors
+\node[circle,draw=rayc,line width=1.0pt,fill=white,inner sep=1.3pt] at (56.35,30) {};
+\node[circle,draw=hotc,line width=1.0pt,fill=white,inner sep=1.3pt] at (35.65,22) {};
+\node[circle,draw=hotc,line width=1.0pt,fill=white,inner sep=1.3pt] at (37.76,34) {};
+
+% samples of the two classes
+\node[dotb] at (68,20) {};
+\node[dotb] at (73,27) {};
+\node[dotb] at (69,37) {};
+\node[dotb] at (75,13) {};
+\node[dotb] at (71,43) {};
+\node[dotr] at (25,20) {};
+\node[dotr] at (29,29) {};
+\node[dotr] at (23,37) {};
+\node[dotr] at (31,12) {};
+\node[dotr] at (27,44) {};
+
+% class and supporting-plane labels
+\node[dl,rayc,anchor=west] at (59.4,45.2) {$+1$};
+\node[dl,hotc,anchor=east] at (38.9,45.2) {$-1$};
+
+% normal vector w
+\path (C0) ++(\phu:8.12mm) coordinate (W0);
+\draw[arr,line width=1.05pt] (W0) -- ($(W0)+(\phw:14mm)$);
+\node[dl,anchor=west] at ($(W0)+(\phw:15.5mm)$) {$\mathbf w$};
+
+% margin 2/||w||
+\path (Mm) ++(\phu:-11.83mm) coordinate (Q1);
+\path (Q1) ++(\phw:19mm) coordinate (Q2);
+\draw[dart] (Q1) -- (Q2);
+\draw[aux] (44.4,7.7) -- (44.4,13.3);
+\node[dl] at (44.4,6.2) {$2/\|\mathbf w\|$};
+
+% ================= right: notes =================
+\node[note,anchor=west] at (89,44) {decision boundary};
+\node[note,anchor=west] at (89,37) {$w^{\top}x+b=0$};
+\node[note,anchor=west] at (89,28) {supporting planes};
+\node[note,anchor=west] at (89,21) {$w^{\top}x+b=\pm1$};
+\node[note,anchor=west] at (89,11) {support vectors $\alpha_i>0$};
+
+\node[title] at (2,51) {Linear SVM: maximum margin};
+\end{tikzpicture}

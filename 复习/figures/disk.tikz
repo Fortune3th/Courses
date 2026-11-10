@@ -1,0 +1,56 @@
+% disk: Disk source irradiance
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  surf/.style={lw,fill=rayfill,draw=black!70},
+  gre/.style={line width=0.85pt,draw=grec},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: geometry =================
+\coordinate (D) at (34,42);    % disk center
+\coordinate (A) at (34,6);     % receiver patch
+\coordinate (S) at (50,42);    % patch on the disk (radial coordinate r)
+
+% disk
+\draw[surf] (D) ellipse [x radius=26, y radius=8];
+
+% vertical distance h (below the disk center)
+\draw[auxd] (D) -- (A);
+\node[dl,left=2pt] at ($(D)!0.5!(A)$) {$h$};
+
+% radial: r and R
+\draw[auxd] (D) -- (60,42);
+\node[dl,above=1pt] at (42,42) {$r$};
+\node[dl,anchor=west] at (60.6,42.9) {$R$};
+
+% line from the disk patch to the receiver patch
+\draw[gre] (S) -- (A);
+\node[dl,grec,right=3pt] at ($(S)!0.5!(A)$) {$\sqrt{h^{2}+r^{2}}$};
+
+% theta: angle between the line and the receiver normal (up)
+\path (A) ++(90:16mm) coordinate (Au);
+\pic[draw=hotc,line width=0.65pt,angle radius=11mm,angle eccentricity=1.30,
+     "$\theta$" {font=\small,fill=white,inner sep=1pt}] {angle=S--A--Au};
+
+% receiver patch
+\node[draw=hotc,fill=hotfill,line width=0.9pt,minimum width=13mm,
+      minimum height=2.4mm,inner sep=0] at (A) {};
+\node[dl,anchor=west] at ($(A)+(7.8mm,0)$) {$dA_0$};
+
+\fill (D) circle (1.5pt);
+\draw[grec,fill=white,line width=0.9pt] (S) circle (1.3pt);
+
+% ================= right: formulas =================
+\node[title] at (88,48) {Disk source irradiance};
+\node[note,anchor=north west] at (88,40) {$E=L\displaystyle\frac{\pi R^{2}}{h^{2}+R^{2}}$};
+\node[note,anchor=north west] at (88,26) {$\cos\theta=\displaystyle\frac{h}{\sqrt{h^{2}+r^{2}}}$};
+\node[note,anchor=north west] at (88,14) {$dA=r\,dr\,d\phi$};
+\node[note,anchor=north west] at (88,5) {Far field $h\gg R$: $E\approx L\pi R^{2}/h^{2}$};
+\end{tikzpicture}

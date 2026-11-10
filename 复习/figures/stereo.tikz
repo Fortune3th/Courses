@@ -1,0 +1,89 @@
+% stereo: Parallel stereo
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  dart/.style={lw,{Stealth[length=2mm,width=1.55mm]}-{Stealth[length=2mm,width=1.55mm]}},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  ray/.style={line width=0.85pt,draw=rayc},
+  hot/.style={line width=0.85pt,draw=hotc},
+  ink/.style={line width=0.85pt,draw=black},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= geometry (mm) =================
+\pgfmathsetmacro{\BL}{60}        % baseline B (drawing units)
+\pgfmathsetmacro{\fL}{14}        % focal length (drawing units)
+\pgfmathsetmacro{\ZL}{34}        % depth Z (drawing units)
+\coordinate (OL) at (28,0);                     % left optical center
+\coordinate (OR) at ($(OL)+(\BL,0)$);           % right optical center
+\coordinate (P) at ($(OL)+(36,\ZL)$);           % 3D point
+\pgfmathsetmacro{\uL}{\fL*36/\ZL}               % left image coord u_L = f X/Z
+\pgfmathsetmacro{\uR}{\fL*(36-\BL)/\ZL}         % right image coord u_R = f(X-B)/Z
+\coordinate (UL) at ($(OL)+(\uL,\fL)$);
+\coordinate (UR) at ($(OR)+(\uR,\fL)$);
+\coordinate (CL) at ($(OL)+(0,\fL)$);
+\coordinate (CR) at ($(OR)+(0,\fL)$);
+
+% ================= baseline =================
+\draw[ink,line width=1.3pt] ($(OL)+(-14,0)$) -- ($(OR)+(14,0)$);
+
+% ================= image plane (shared by both cameras) =================
+\draw[ray,line width=1.1pt] ($(OL)+(-12,\fL)$) -- ($(OR)+(14,\fL)$);
+\node[dl,rayc] at ($(OL)+(-12,\fL)$) [anchor=south west] {image plane};
+
+% ================= optical axes =================
+\draw[auxd] (OL) -- (CL);
+\draw[auxd] (OR) -- (CR);
+
+% ================= sight lines =================
+\draw[ray,line width=1.1pt] (P) -- (OL);
+\draw[hot,line width=1.1pt] (P) -- (OR);
+
+% ================= depth Z =================
+\draw[auxd] ($(OL)+(36,0)$) -- (P);
+\node[dl] at ($(OL)+(37.4,7)$) [anchor=west] {$Z$};
+
+% ================= 3D point P =================
+\fill (P) circle (1.5pt);
+\node[dl,above=1.2pt] at (P) {$P$};
+
+% ================= image points =================
+\fill[rayc] (UL) circle (1.7pt);
+\node[dl,rayc] at ($(UL)+(-2.8,2.2)$) [anchor=south east] {$u_L$};
+\fill[hotc] (UR) circle (1.7pt);
+\node[dl,hotc] at ($(UR)+(1.8,2.2)$) [anchor=south west] {$u_R$};
+
+% ================= disparity d =================
+\draw[dart,draw=grayc] ($(UL)+(0,-1.7)$) -- ($(UR)+(0,-1.7)$);
+\node[dl,grayc,anchor=north] at ($(UL)!0.5!(UR)+(0,-2.9)$) {$d$};
+
+% ================= principal points =================
+\node[dl,grayc] at ($(CL)+(0,-1.3)$) [anchor=north east] {$c_L$};
+\node[dl,grayc] at ($(CR)+(0,-1.3)$) [anchor=north west] {$c_R$};
+
+% ================= optical centers =================
+\fill (OL) circle (1.8pt);
+\node[dl] at ($(OL)+(-1.4,-1.4)$) [anchor=north east] {$O_L$};
+\fill (OR) circle (1.8pt);
+\node[dl] at ($(OR)+(1.4,-1.4)$) [anchor=north west] {$O_R$};
+
+% ================= f =================
+\draw[dart,draw=grayc] ($(OL)+(-8,0)$) -- ($(OL)+(-8,\fL)$);
+\node[dl,grayc,right=1pt] at ($(OL)+(-8,0.5*\fL)$) {$f$};
+
+% ================= B =================
+\draw[dart,draw=grec] ($(OL)+(0,-7)$) -- ($(OR)+(0,-7)$);
+\node[dl,grec,below=1pt] at ($(OL)!0.5!(OR)+(0,-7)$) [anchor=north] {$B$};
+
+% ================= notes =================
+\node[title] at (112,36) {Parallel stereo};
+\node[note,anchor=north west] at (112,27) {$d=u_L-u_R$};
+\node[note,anchor=north west] at (112,19) {$d=\displaystyle\frac{fB}{Z}$};
+\node[note,anchor=north west] at (112,6) {$Z=\displaystyle\frac{fB}{d}$};
+\node[note,anchor=north west] at (112,-6) {large disparity means near};
+\end{tikzpicture}

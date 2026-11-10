@@ -1,0 +1,68 @@
+% epipolar: Epipolar geometry
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  ray/.style={line width=0.85pt,draw=rayc},
+  hot/.style={line width=0.85pt,draw=hotc},
+  ink/.style={line width=0.85pt,draw=black},
+  dotb/.style={circle,fill=rayc,inner sep=0.95pt},
+  dotg/.style={circle,fill=grec,inner sep=0.95pt},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: epipolar geometry =================
+\coordinate (CL) at (12,13);
+\coordinate (CR) at (64,13);
+\coordinate (X)  at (38,46);
+
+% epipolar plane
+\fill[hotfill] (CL) -- (CR) -- (X) -- cycle;
+% image planes (thin side view)
+\fill[rayfill,draw=rayc,line width=0.6pt] (22.5,10) rectangle (30.5,42);
+\fill[rayfill,draw=rayc,line width=0.6pt] (48.5,10) rectangle (56.5,42);
+% epipolar lines (inside image planes, through epipoles)
+\draw[hot,line width=1.4pt] (26.5,11) -- (26.5,41);
+\draw[hot,line width=1.4pt] (52.5,11) -- (52.5,41);
+% baseline
+\draw[ink,line width=1.1pt] (CL) -- (CR);
+% projection rays
+\draw[ray,line width=0.9pt] (CL) -- (X);
+\draw[ray,line width=0.9pt] (CR) -- (X);
+
+% epipoles and image points
+\node[dotg] at (26.5,13) {};
+\node[dotg] at (52.5,13) {};
+\node[dotb] at (26.5,31.4) {};
+\node[dotb] at (52.5,27.6) {};
+
+% labels
+\node[dl,anchor=north] at (12,9.6) {$C_L$};
+\node[dl,anchor=north] at (64,9.6) {$C_R$};
+\node[dl,grec,anchor=north] at (26.5,9.4) {epipole $e_L$};
+\node[dl,grec,anchor=north] at (52.5,9.4) {epipole $e_R$};
+\node[dl,anchor=north] at (38,11.4) {baseline};
+\node[dl,align=center,anchor=south] at (38,24) {epipolar\\plane};
+\node[dl,rayc,anchor=east] at (21.2,35) {image plane};
+\node[dl,rayc,anchor=west] at (57.8,35) {image plane};
+\node[dl,hotc,anchor=south] at (26.5,42.4) {$l_L$};
+\node[dl,hotc,anchor=south] at (52.5,42.4) {$l_R$};
+\node[dl,fill=white,inner sep=1.1pt] at (26.5,33.4) {$x_L$};
+\node[dl,fill=white,inner sep=1.1pt] at (52.5,29.6) {$x_R$};
+\node[dl,anchor=south] at (38,47.4) {$X$};
+
+% ================= right: rectified =================
+\fill[rayfill,draw=rayc] (76,12) rectangle (98,34);
+\fill[rayfill,draw=rayc] (102,12) rectangle (124,34);
+% epipolar lines at equal height
+\draw[hot,line width=1.3pt] (76,24) -- (98,24);
+\draw[hot,line width=1.3pt] (102,24) -- (124,24);
+\draw[hot,line width=1.0pt,dash pattern=on 2pt off 1.6pt] (98,24) -- (102,24);
+\node[dotb] at (87,24) {};
+\node[dotb] at (113,24) {};
+\node[note,anchor=south] at (100,37) {Rectified: $v_L=v_R$};
+
+\node[title] at (2,55) {Epipolar geometry};
+\end{tikzpicture}

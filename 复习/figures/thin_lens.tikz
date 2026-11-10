@@ -1,0 +1,86 @@
+% thin_lens: Thin lens imaging
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arrb/.style={lw,->,draw=rayc},
+  arrh/.style={lw,->,draw=hotc},
+  dart/.style={lw,{Stealth[length=2mm,width=1.55mm]}-{Stealth[length=2mm,width=1.55mm]}},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  surf/.style={lw,fill=rayfill,draw=black!70},
+  ray/.style={line width=0.85pt,draw=rayc},
+  gre/.style={line width=0.85pt,draw=grec},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= geometry (mm) =================
+\pgfmathsetmacro{\lensX}{56}                 % lens (principal plane) position
+\pgfmathsetmacro{\pL}{45}                    % object distance p
+\pgfmathsetmacro{\qL}{30}                    % image distance q = fp/(p-f)
+\pgfmathsetmacro{\fL}{18}                    % focal length f
+\pgfmathsetmacro{\ho}{13}                    % object height
+\pgfmathsetmacro{\hi}{-\qL*\ho/\pL}          % image height (negative = inverted)
+\coordinate (L) at (\lensX,0);               % lens center
+\coordinate (Ob) at ($(L)+(-\pL,0)$);        % object foot
+\coordinate (Im) at ($(L)+(\qL,0)$);         % image foot
+\path (Ob) ++(0,\ho) coordinate (P);         % object point
+\path (Im) ++(0,\hi) coordinate (Pi);        % image point
+\path ($(L)+(-\fL,0)$) coordinate (F);       % front focus F
+\path ($(L)+(\fL,0)$) coordinate (Fp);       % back focus F'
+\path ($(L)+(\qL-0.5*\qL,0)$) coordinate (Qm);
+
+% ================= optical axis =================
+\draw[aux] ($(Ob)+(-12,0)$) -- ($(Im)+(10,0)$);
+
+% ================= thin lens =================
+\draw[surf] (L) ellipse [x radius=2.8mm, y radius=16mm];
+\node[dl,above=2pt] at ($(L)+(0,16)$) {lens};
+
+% ================= object (blue upright arrow) =================
+\draw[arrb,line width=1.7pt] (Ob) -- (P);
+\node[dl,rayc,above=1pt] at (P) {object};
+\node[dl,rayc,left=1pt] at ($(Ob)!0.5!(P)$) {$h_o$};
+
+% ================= image plane (thin vertical line) =================
+\draw[aux] ($(Im)+(0,4)$) -- ($(Im)+(0,-11.8)$);
+
+% ================= image (red inverted arrow) =================
+\draw[arrh,line width=1.7pt] (Im) -- (Pi);
+\node[dl,hotc,anchor=north] at ($(Im)+(0,-12.2)$) {image};
+\node[dl,hotc,anchor=west] at ($(Im)!0.5!(Pi)+(1.6,0)$) {$h_i$};
+
+% ================= three principal rays =================
+% 1) parallel to the axis, then through F' (green)
+\draw[gre] (P) -- ($(L)+(0,\ho)$) -- (Pi);
+% 2) through the lens center, undeviated (blue)
+\draw[ray] (P) -- (Pi);
+% 3) through front focus F, exits parallel to the axis (gray dashed)
+\draw[auxd] (P) -- ($(L)+(0,\hi)$) -- (Pi);
+
+% ================= foci =================
+\fill[hotc] (F) circle (1.6pt);
+\node[dl,hotc,below left=-1pt] at (F) {$F$};
+\fill[grec] (Fp) circle (1.6pt);
+\node[dl,grec,above right=-1pt] at (Fp) {$F'$};
+
+% ================= f (principal plane -> front focus) =================
+\draw[dart,draw=grec] ($(F)+(0,-9)$) -- ($(L)+(0,-9)$);
+\node[dl,grec,below=1pt] at ($(L)!0.5!(F)+(0,-9)$) [anchor=north] {$f$};
+
+% ================= p / q =================
+\draw[dart] ($(Ob)+(0,-18)$) -- ($(L)+(0,-18)$);
+\node[dl,below=1pt] at ($(Ob)!0.5!(L)+(0,-18)$) [anchor=north] {$p$};
+\draw[dart] ($(L)+(0,-18)$) -- ($(Im)+(0,-18)$);
+\node[dl,below=1pt] at ($(Qm)+(0,-18)$) [anchor=north] {$q$};
+
+% ================= notes =================
+\node[title] at (94,24) {Thin lens imaging};
+\node[note,anchor=north west] at (94,15) {$\displaystyle\frac{1}{f}=\displaystyle\frac{1}{p}+\displaystyle\frac{1}{q}$};
+\node[note,anchor=north west] at (94,2) {$m=\displaystyle\frac{h_i}{h_o}=-\displaystyle\frac{q}{p}$};
+\node[note,anchor=north west] at (94,-8) {parallel ray through $F'$};
+\node[note,anchor=north west] at (94,-14.5) {center ray undeviated};
+\end{tikzpicture}

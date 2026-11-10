@@ -1,0 +1,91 @@
+% hough: Hough transform: normal form
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arr/.style={lw,->},
+  arrb/.style={lw,->,draw=rayc},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  ray/.style={line width=0.85pt,draw=rayc},
+  hot/.style={line width=0.85pt,draw=hotc},
+  gre/.style={line width=0.85pt,draw=grec},
+  ink/.style={line width=0.85pt,draw=black},
+  dotr/.style={circle,fill=hotc,inner sep=0.95pt},
+  dotb/.style={circle,fill=rayc,inner sep=0.95pt},
+  dotg/.style={circle,fill=grec,inner sep=0.95pt},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: line in image space =================
+\pgfmathsetmacro{\th}{40}      % normal-to-x-axis angle
+\pgfmathsetmacro{\rr}{16}      % distance from origin to line
+\coordinate (O) at (22,14);
+\coordinate (Xax) at (56,14);
+\path (O) ++(\th:\rr mm) coordinate (P);              % foot of the perpendicular
+\path (P) ++({\th-90}:22mm) coordinate (E1);
+\path (P) ++({\th+90}:22mm) coordinate (E2);
+\path (P) ++({\th-90}:8mm) coordinate (Q1);
+\path (P) ++({\th-90}:2mm)  coordinate (Q2);
+\path (P) ++({\th+90}:12mm) coordinate (Q3);
+
+% axes
+\draw[arr] (O) -- (56,14) node[dl,anchor=west] {$x$};
+\draw[arr] (O) -- (22,46) node[dl,anchor=south] {$y$};
+\node[dl,below left=-1pt] at (O) {$O$};
+
+% line
+\draw[ink,line width=1.6pt] (E1) -- (E2);
+\node[dl,anchor=west] at (50,6.2) {line};
+
+% normal rho and angle theta
+\draw[arrb] (O) -- (P);
+\path ($(O)!0.5!(P)$) ++(130:3.4mm) coordinate (Rlab);
+\node[dl,rayc] at (Rlab) {$\rho$};
+\pic[draw=hotc,line width=0.65pt,angle radius=11mm,angle eccentricity=1.15,
+     "$\theta$" {font=\small,fill=white,inner sep=1pt}] {angle=Xax--O--P};
+% right-angle mark
+\path (P) ++(220:3.2mm) coordinate (Ra);
+\path (P) ++(130:3.2mm) coordinate (Rb);
+\path (Ra) ++(130:3.2mm) coordinate (Rc);
+\draw[aux] (Ra) -- (Rc) -- (Rb);
+
+% three points on the line
+\node[dotb] at (Q2) {};
+\node[dotg] at (Q1) {};
+\node[dotr] at (Q3) {};
+
+% formula
+\node[note,anchor=west] at (4,4) {$\rho=x\cos\theta+y\sin\theta$};
+
+% ================= right: parameter space =================
+% three sinusoids meet at (rho0, theta0)
+\pgfmathsetmacro{\axa}{\rr*cos(\th)+12*sin(\th)}
+\pgfmathsetmacro{\aya}{\rr*sin(\th)-12*cos(\th)}
+\pgfmathsetmacro{\axb}{\rr*cos(\th)+2*sin(\th)}
+\pgfmathsetmacro{\ayb}{\rr*sin(\th)-2*cos(\th)}
+\pgfmathsetmacro{\axc}{\rr*cos(\th)-8*sin(\th)}
+\pgfmathsetmacro{\ayc}{\rr*sin(\th)+8*cos(\th)}
+
+\draw[arr] (64,22) -- (112,22) node[dl,anchor=west] {$\theta$};
+\draw[arr] (64,4) -- (64,35) node[dl,anchor=south] {$\rho$};
+\draw[hot,line width=0.95pt] plot[domain=0:180,samples=120]
+  ({66+0.24444*\x},{22+0.42*(\axa*cos(\x)+\aya*sin(\x))});
+\draw[ray,line width=0.95pt] plot[domain=0:180,samples=120]
+  ({66+0.24444*\x},{22+0.42*(\axb*cos(\x)+\ayb*sin(\x))});
+\draw[gre,line width=0.95pt] plot[domain=0:180,samples=120]
+  ({66+0.24444*\x},{22+0.42*(\axc*cos(\x)+\ayc*sin(\x))});
+
+% peak (intersection)
+\fill[black] (75.78,28.72) circle (2.1pt);
+\draw[auxd] (78.2,33) -- (76.3,29.7);
+\node[dl,anchor=west] at (78.6,33.4) {$(\rho_0,\theta_0)$};
+
+% caption
+\node[note,anchor=west] at (66,4) {Points on a line: sinusoids meet};
+
+\node[title] at (64,50) {Hough transform: normal form};
+\end{tikzpicture}

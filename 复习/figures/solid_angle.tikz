@@ -1,0 +1,61 @@
+% solid_angle: Solid angle
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arrh/.style={lw,->,draw=hotc},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  ray/.style={line width=0.85pt,draw=rayc},
+  ink/.style={line width=0.85pt,draw=black},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ===== left: geometry =====
+\pgfmathsetmacro{\agO}{22}          % elevation of the view direction
+\pgfmathsetmacro{\th}{45}           % angle between normal and view direction
+\pgfmathsetmacro{\angN}{180+\agO-\th}
+\coordinate (O) at (6,11);
+\coordinate (P) at ($(O)+({\agO}:50mm)$);
+\path (P) ++(\angN:16mm) coordinate (N);
+\path (P) ++({\angN+90}:10mm) coordinate (A);
+\path (P) ++({\angN-90}:10mm) coordinate (B);
+\coordinate (Q) at ($(P)!20mm!(O)$);
+\path (Q) ++({\agO+90}:12mm) coordinate (Qu);
+\coordinate (Ap) at ($(Q)!(A)!(Qu)$);
+\coordinate (Bp) at ($(Q)!(B)!(Qu)$);
+
+\draw[ray] ($(O)!-0.09!(P)$) -- ($(O)!1.13!(P)$);
+\node[dl,rayc,below=1pt] at ($(O)!0.36!(P)$) {$r$};
+
+% patch dA (thick line)
+\draw[ink,line width=1.7pt] (A) -- (B);
+\node[dl,above=1pt] at (B) {$dA$};
+
+% normal n
+\draw[arrh] (P) -- (N);
+\node[dl,hotc,left=0pt] at (N) {$\mathbf n$};
+
+% projection plane (perp. to view)
+\draw[auxd] (A) -- (Ap);
+\draw[auxd] (B) -- (Bp);
+\draw[grec,line width=1.7pt,dash pattern=on 2.6pt off 1.6pt] (Ap) -- (Bp);
+\node[dl,grec,below right=-1pt] at (Ap) {$dA\cos\theta$};
+
+% angle theta
+\pic[draw=hotc,line width=0.65pt,angle radius=15mm,angle eccentricity=1.20,
+     "$\theta$" {font=\small,fill=white,inner sep=1pt}] {angle=N--P--O};
+
+\fill (O) circle (1.7pt);
+\node[dl,below left=-1pt] at (O) {$O$};
+
+% ===== right: notes =====
+\node[title] at (80,45) {Solid angle};
+\node[note,anchor=north west] at (80,36) {$d\omega=\displaystyle\frac{dA\cos\theta}{r^{2}}$};
+\node[note,anchor=north west] at (80,20) {patch $dA$ projected onto the};
+\node[note,anchor=north west] at (80,13) {plane $\perp$ to the view: $dA\cos\theta$};
+\node[note,anchor=north west] at (80,3) {$\propto\cos\theta$, $\propto 1/r^{2}$};
+\end{tikzpicture}
