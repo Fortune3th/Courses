@@ -1,0 +1,91 @@
+% aperture: Aperture and field of view
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  dart/.style={lw,{Stealth[length=2mm,width=1.55mm]}-{Stealth[length=2mm,width=1.55mm]}},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  ray/.style={line width=0.85pt,draw=rayc},
+  hot/.style={line width=0.85pt,draw=hotc},
+  ink/.style={line width=0.85pt,draw=black},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= geometry (mm) =================
+\pgfmathsetmacro{\fL}{32}        % focal length (drawing units)
+\pgfmathsetmacro{\Dh}{12}        % aperture radius D/2
+\pgfmathsetmacro{\Lh}{15}        % half-height of principal plane
+\pgfmathsetmacro{\ds}{8.5}       % sensor half-height d/2
+\pgfmathsetmacro{\cx}{32}        % field cone extends left by
+\pgfmathsetmacro{\slope}{\ds/\fL}
+\pgfmathsetmacro{\thf}{atan(\ds/\fL)}   % half field of view angle
+\coordinate (C) at (60,0);                      % optical center
+\path (C) ++(\fL,0) coordinate (F);             % focus = image center
+\path (C) ++(0,\Lh) coordinate (Ct);            % top of principal plane
+\path (C) ++(0,-\Lh) coordinate (Cb);           % bottom of principal plane
+\path (C) ++(0,\Dh) coordinate (Cu);            % top edge of aperture
+\path (C) ++(0,-\Dh) coordinate (Cl);           % bottom edge of aperture
+\path (F) ++(0,\ds) coordinate (Su);            % top of image plane
+\path (F) ++(0,-\ds) coordinate (Sl);           % bottom of image plane
+\path (C) ++(-\cx,{-\slope*\cx}) coordinate (Lu);   % lower field edge (object side)
+\path (C) ++(-\cx,{\slope*\cx}) coordinate (Ld);    % upper field edge (object side)
+\path (C) ++(-16.5,0) coordinate (Ax);              % aux point along optical axis
+\path (C) ++({180-\thf}:22) coordinate (Au);        % aux point along field edge
+\path (C) ++(-6,\Dh) coordinate (Du);
+\path (C) ++(-6,-\Dh) coordinate (Dl);
+\path (C) ++(-5.6,6) coordinate (Dm);
+\path (C) ++(0,-13.5) coordinate (Cf);
+\path (F) ++(0,-13.5) coordinate (Ff);
+
+% ================= optical axis =================
+\draw[aux] (26,0) -- (99,0);
+
+% ================= principal plane + aperture stop =================
+\draw[auxd] (Cb) -- (Ct);                                % principal plane
+\draw[ink,line width=2.2pt] (Cu) -- (Ct);                % upper blade
+\draw[ink,line width=2.2pt] (Cl) -- (Cb);                % lower blade
+\node[dl,above=2pt] at (Ct) {principal plane};
+
+% ================= aperture D (slit width) =================
+\draw[dart,draw=rayc] (Dl) -- (Du);
+\draw[auxd] (Du) -- (Cu);
+\draw[auxd] (Dl) -- (Cl);
+\node[dl,rayc,anchor=east] at (Dm) {$D$};
+
+% ================= image plane and focus =================
+\draw[hot,line width=1.4pt] (Sl) -- (Su);
+\node[dl,hotc,above=1pt] at (Su) {image plane};
+\draw[dart,draw=grayc] (99,-8.5) -- (99,8.5);
+\draw[auxd] (Su) -- (99,8.5);
+\draw[auxd] (Sl) -- (99,-8.5);
+\node[dl,right=1.5pt] at (100.5,0) {$d$};
+\fill[hotc] (F) circle (1.7pt);
+\node[dl,hotc,anchor=west] at (93.8,-3.6) {$F$};
+
+% ================= aperture edge rays -> F (image-side cone) =================
+\fill[rayfill] (Cu) -- (Cl) -- (F) -- cycle;
+\draw[ray] (Cu) -- (F);
+\draw[ray] (Cl) -- (F);
+
+% ================= field-edge chief rays (through center, both sides) =================
+\draw[auxd] (Lu) -- (Su);
+\draw[auxd] (Ld) -- (Sl);
+% half field angle theta (optical axis vs field-edge chief ray)
+\pic[draw=hotc,line width=0.65pt,angle radius=22mm,angle eccentricity=1.10,
+     "$\theta$" {font=\small,fill=white,inner sep=1.2pt}] {angle=Au--C--Ax};
+
+% ================= f =================
+\draw[dart,draw=grec] (Cf) -- (Ff);
+\node[dl,grec,below=1pt] at (78,-15) {$f$};
+
+% ================= notes =================
+\node[title] at (110,19) {Aperture and field of view};
+\node[note,anchor=north west] at (110,11) {$N=\displaystyle\frac{f}{D}$};
+\node[note,anchor=north west] at (110,0.5) {$E\propto\displaystyle\frac{1}{N^{2}}$};
+\node[note,anchor=north west] at (110,-7.5) {FOV $=2\theta$};
+\node[note,anchor=north west] at (110,-13.5) {$\theta=\arctan\displaystyle\frac{d/2}{f}$};
+\end{tikzpicture}

@@ -1,0 +1,104 @@
+% sphere_patch: Spherical patch
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arr/.style={lw,->},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  ray/.style={line width=0.85pt,draw=rayc},
+  hot/.style={line width=0.85pt,draw=hotc},
+  gre/.style={line width=0.85pt,draw=grec},
+  ang/.style={line width=0.6pt,draw=hotc},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: spherical coordinates and patch =================
+% orthographic projection (tilt 30deg about x): screen(X,Y,Z) = (X, 0.866Z - 0.5Y), R=21
+% center O, north pole at (O)+(0,18.186), equator is a 21 x 10.5 ellipse
+\coordinate (O) at (31,24);
+% P: theta=50, phi=40; patch theta in [41,59], phi in [30,50]
+\coordinate (P)  at (43.323,30.519);
+\coordinate (F)  at (43.323,18.830);  % foot of perpendicular from P to equator plane
+\coordinate (Zp) at (31,45);          % north pole direction
+
+% sphere outline
+\draw[draw=black!78,line width=0.9pt] (O) circle (21);
+
+% equator: near half (lower) solid, far half dashed
+\begin{scope}[shift={(O)}]
+  \draw[aux]  plot[domain=0:180,samples=60]   ({21*cos(\x)},{-10.5*sin(\x)});
+  \draw[auxd] plot[domain=180:360,samples=60] ({21*cos(\x)},{-10.5*sin(\x)});
+  % meridian through P (phi=40), visible part only theta<=138
+  \draw[aux] plot[domain=0:138,samples=60] ({16.0868*sin(\x)},{18.186*cos(\x)-6.7493*sin(\x)});
+\end{scope}
+
+% coordinate axes
+\draw[arr] (O) -- (31,46.6);
+\node[dl,above=1pt] at (31,46.6) {$z$};
+\draw[arr] (O) -- (52.5,24);
+\node[dl,right=1pt] at (52.5,24) {$x$};
+
+% projection: O->F (radius in equator plane) and F->P (vertical)
+\draw[auxd] (O) -- (F);
+\draw[auxd] (F) -- (P);
+
+% radius OP
+\draw[ray] (O) -- (P);
+\node[dl,rayc] at (38.3,30.5) {$r$};
+
+% polar angle theta (measured from z axis)
+\pic[draw=hotc,line width=0.7pt,angle radius=6mm,angle eccentricity=1.28,
+     "$\theta$" {font=\small,fill=white,inner sep=1pt}] {angle=P--O--Zp};
+
+% azimuth phi (elliptic arc in equator plane, from z axis)
+\begin{scope}[shift={(O)}]
+  \draw[ang,line width=0.7pt] plot[domain=0:40,samples=30] ({6.5*cos(\x)},{-3.25*sin(\x)});
+\end{scope}
+\node[dl] at (39.0,22.0) {$\phi$};
+
+% patch: four spherical-curve edges, corners exactly on the sphere
+\begin{scope}[shift={(O)}]
+  \fill[hotfill]
+    plot[domain=41:59,samples=25] ({18.1866*sin(\x)},{18.186*cos(\x)-5.25*sin(\x)})
+    -- plot[domain=30:50,samples=25] ({18.0006*cos(\x)},{9.3665-9.0003*sin(\x)})
+    -- plot[domain=59:41,samples=25] ({13.4986*sin(\x)},{18.186*cos(\x)-8.0434*sin(\x)})
+    -- plot[domain=50:30,samples=25] ({13.7773*cos(\x)},{13.7248-6.8886*sin(\x)})
+    -- cycle;
+  \draw[hotc,line width=0.45pt]
+    plot[domain=41:59,samples=25] ({18.1866*sin(\x)},{18.186*cos(\x)-5.25*sin(\x)})
+    -- plot[domain=30:50,samples=25] ({18.0006*cos(\x)},{9.3665-9.0003*sin(\x)})
+    -- plot[domain=59:41,samples=25] ({13.4986*sin(\x)},{18.186*cos(\x)-8.0434*sin(\x)})
+    -- plot[domain=50:30,samples=25] ({13.7773*cos(\x)},{13.7248-6.8886*sin(\x)})
+    -- cycle;
+  % r dtheta edge (theta direction, red): meridian arc at phi=30
+  \draw[hot,line width=1.5pt]
+    plot[domain=41:59,samples=25] ({18.1866*sin(\x)},{18.186*cos(\x)-5.25*sin(\x)});
+  % r sin(theta) dphi edge (phi direction, green): parallel arc at theta=41
+  \draw[gre,line width=1.5pt]
+    plot[domain=30:50,samples=25] ({13.7773*cos(\x)},{13.7248-6.8886*sin(\x)});
+\end{scope}
+
+% ================= middle: zoom-in inset =================
+\draw[black!30,line width=0.6pt,rounded corners=1.2pt] (60,26.5) rectangle (83,42.5);
+\node[note,anchor=south west] at (61,43.2) {Zoom-in};
+\fill[hotfill] (66,30) rectangle (77,39);
+\draw[black!45,line width=0.5pt] (66,30) rectangle (77,39);
+\draw[hot,line width=1.5pt] (77,30) -- (77,39);   % r dtheta (vertical)
+\draw[gre,line width=1.5pt] (66,39) -- (77,39);   % r sin(theta) dphi (horizontal)
+\node[dl,rayc,rotate=90] at (79.4,34.5) {$r\,d\theta$};
+\node[dl,grec] at (71.5,40.4) {$r\sin\theta\,d\phi$};
+% inset leader lines
+\draw[auxd] (42.93,34.28) -- (60,41.8);
+\draw[auxd] (42.57,26.47) -- (60,27.4);
+
+% ================= right: formulas =================
+\node[title] at (95,46.5) {Spherical patch};
+\node[note,anchor=north west] at (95,38.5) {$dA=r^{2}\sin\theta\,d\theta\,d\phi$};
+\node[note,anchor=north west] at (95,29) {$d\omega=\sin\theta\,d\theta\,d\phi$};
+\node[note,anchor=north west] at (95,20) {Full sphere $4\pi$\,sr};
+\node[note,anchor=north west] at (95,12) {Hemisphere $2\pi$\,sr};
+\end{tikzpicture}

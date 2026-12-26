@@ -1,0 +1,53 @@
+% two_patches: Radiance between two patches
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arrh/.style={lw,->,draw=hotc},
+  ray/.style={line width=0.85pt,draw=rayc},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: geometry =================
+\coordinate (P1) at (16,17);
+\coordinate (P2) at (52,17);
+
+% one and the same ray
+\draw[ray] (P1) -- (P2);
+\node[dl,rayc,below=1.5pt] at ($(P1)!0.5!(P2)$) {$r$};
+
+% two patches (thin plates, edges perpendicular to the normals)
+\node[draw=hotc,fill=hotfill,line width=0.9pt,minimum width=15mm,
+      minimum height=2.8mm,inner sep=0,rotate=-35] at (P1) {};
+\node[draw=hotc,fill=hotfill,line width=0.9pt,minimum width=15mm,
+      minimum height=2.8mm,inner sep=0,rotate=35] at (P2) {};
+\node[dl] at (13,9.8) {$dA_1$};
+\node[dl] at (55,9.8) {$dA_2$};
+
+% normals
+\path (P1) ++(55:19mm) coordinate (N1);
+\path (P2) ++(125:19mm) coordinate (N2);
+\draw[arrh] (P1) -- (N1);
+\draw[arrh] (P2) -- (N2);
+\node[dl,hotc,right=0pt] at (N1) {$\mathbf n_1$};
+\node[dl,hotc,left=0pt] at (N2) {$\mathbf n_2$};
+
+% angles theta1 and theta2
+\pic[draw=hotc,line width=0.65pt,angle radius=13mm,angle eccentricity=1.28,
+     "$\theta_1$" {font=\small,fill=white,inner sep=1pt}] {angle=P2--P1--N1};
+\pic[draw=hotc,line width=0.65pt,angle radius=13mm,angle eccentricity=1.28,
+     "$\theta_2$" {font=\small,fill=white,inner sep=1pt}] {angle=N2--P2--P1};
+
+% ================= right: formulas =================
+\node[title] at (74,44) {Radiance between two patches};
+\node[note,anchor=north west] at (74,35) {$d\omega_1=\displaystyle\frac{dA_2\cos\theta_2}{r^{2}}$};
+\node[note,anchor=north west] at (74,25) {$\begin{array}{rl}
+  L&=\displaystyle\frac{d\psi}{dA_1\cos\theta_1\,d\omega_1}\\[3pt]
+   &=\displaystyle\frac{r^{2}\,d\psi}{dA_1dA_2\cos\theta_1\cos\theta_2}
+  \end{array}$};
+\node[note,anchor=north west,draw=black!25,rounded corners=1.5pt,inner sep=3pt]
+  at (74,1) {Swap $dA_1,dA_2$: $L(x_1\to x_2)=L(x_2\to x_1)$};
+\end{tikzpicture}

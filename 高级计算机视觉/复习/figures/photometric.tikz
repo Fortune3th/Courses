@@ -1,0 +1,57 @@
+% photometric: Photometric stereo
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arr/.style={lw,->},
+  arrb/.style={lw,->,draw=rayc},
+  ink/.style={line width=0.85pt,draw=black},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: surface, normal, three lights, camera =================
+% surface y = 15 + 7 exp(-((x-26)/13)^2); sample point P at the peak, normal vertical
+\fill[pattern=north east lines,pattern color=grayc]
+  plot[domain=4:56,samples=80] (\x,{15+7*exp(-((\x-26)/13)^2)})
+  -- plot[domain=56:4,samples=80] (\x,{12+7*exp(-((\x-26)/13)^2)}) -- cycle;
+\draw[ink,line width=1.2pt] plot[domain=4:56,samples=80] (\x,{15+7*exp(-((\x-26)/13)^2)});
+
+\coordinate (P) at (26,22);
+\fill (P) circle (1.5pt);
+
+% normal n
+\path (P) ++(90:19mm) coordinate (Np);
+\draw[arr] (P) -- (Np);
+\node[dl,above=1pt] at (Np) {$\mathbf n$};
+
+% three non-collinear light directions
+\path (P) ++(152:20mm) coordinate (S1);
+\path (P) ++(115:21mm) coordinate (S2);
+\path (P) ++(50:20mm)  coordinate (S3);
+\draw[arrb] (P) -- (S1);
+\draw[arrb] (P) -- (S2);
+\draw[arrb] (P) -- (S3);
+\node[dl,rayc,left=2pt] at (S1) {$\mathbf s_1$};
+\node[dl,rayc,above=1pt] at (S2) {$\mathbf s_2$};
+\node[dl,rayc,right=1pt] at (S3) {$\mathbf s_3$};
+
+% orthographic camera (parallel projection rays)
+\draw[ink,line width=0.8pt,rounded corners=1pt] (50,23.5) rectangle (57,28);
+\fill[white,line width=0.85pt,draw=black] (50,25.75) circle (1.4);
+\foreach \y in {24.3,25.75,27.2}{%
+  \draw[arr,dashed,draw=black!60,line width=0.6pt] (49.6,\y) -- ++(218:11mm);}
+\node[note,anchor=west] at (58.3,25.75) {orthographic\\camera};
+
+\node[dl,anchor=north west] at (46.3,21.6) {$\mathbf v$};
+
+% ================= right: formulas =================
+\node[title] at (78,41) {Photometric stereo};
+\node[note,anchor=north west] at (78,34) {$I_j=k\rho\,(\mathbf N\cdot\mathbf S_j)$};
+\node[note,anchor=north west] at (78,26.5) {$\mathbf i=V\mathbf g$};
+\node[note,anchor=north west] at (78,19) {$\mathbf g^{*}=(V^{\top}V)^{-1}V^{\top}\mathbf i$};
+\node[note,anchor=north west] at (78,11.5) {$\rho=\|\mathbf g\|_2,\qquad\mathbf N=\mathbf g/\|\mathbf g\|_2$};
+\node[note,anchor=north west] at (78,3) {Fixed camera, known light sources};
+\end{tikzpicture}

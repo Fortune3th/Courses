@@ -1,0 +1,52 @@
+% gradient: Image gradient and edge direction
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arrh/.style={lw,->,draw=hotc},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  ray/.style={line width=0.85pt,draw=rayc},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: local gray-level patch =================
+% dark at lower left, bright at upper right
+\foreach \i in {0,...,3}{%
+  \foreach \j in {0,...,3}{%
+    \pgfmathtruncatemacro{\sh}{80-11*(\i+\j)}%
+    \fill[black!\sh] ({10+9*\i},{8+9*\j}) rectangle ++(9,9);%
+  }%
+}
+\draw[aux] (10,8) grid[step=9mm] (46,44);
+
+% isolines: perpendicular to the gradient
+\draw[white,line width=1.9pt] (10,26) -- (28,8);
+\draw[white,line width=1.9pt] (28,44) -- (46,26);
+\draw[auxd,line width=0.95pt] (10,26) -- (28,8);
+\draw[auxd,line width=0.95pt] (28,44) -- (46,26);
+
+% edge: along the isolines
+\draw[ray,line width=1.8pt] (7,47) -- (49,5);
+\node[dl,rayc,anchor=west] at (50.5,4.4) {edge};
+
+% gradient vector (normal to the edge, toward brighter)
+\draw[arrh,line width=1.45pt] (20,18) -- (36,34);
+\node[dl,hotc,anchor=south west] at (37.6,35.4) {$\nabla I$};
+
+% dark / bright / isoline labels
+\node[dl] at (6.6,6.2) {dark};
+\node[dl,anchor=west] at (47.6,45) {bright};
+\node[dl,grayc,anchor=west] at (47.6,26) {isoline};
+
+% ================= right: formulas =================
+\node[title] at (64,52) {Image gradient and edge direction};
+\node[note,anchor=west] at (64,43.5) {$I_x=\displaystyle\frac{I(x+1,y)-I(x-1,y)}{2}$};
+\node[note,anchor=west] at (64,34) {$I_y=\displaystyle\frac{I(x,y+1)-I(x,y-1)}{2}$};
+\node[note,anchor=west] at (64,24.5) {$m=\sqrt{I_x^2+I_y^2}$};
+\node[note,anchor=west] at (64,17.5) {$\theta=\mathrm{atan2}(I_y,I_x)$};
+\node[note,anchor=west] at (64,8.5) {$\nabla I$ points to brighter, normal to edge};
+\end{tikzpicture}

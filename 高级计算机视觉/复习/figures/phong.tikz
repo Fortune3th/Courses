@@ -1,0 +1,58 @@
+% phong: Phong specular reflection
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arr/.style={lw,->},
+  arrb/.style={lw,->,draw=rayc},
+  arrg/.style={lw,->,draw=grec},
+  ink/.style={line width=0.85pt,draw=black},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: geometry =================
+\coordinate (P) at (33,20);
+
+% surface
+\fill[pattern=north east lines,pattern color=grayc] (3,20) rectangle (66,16.2);
+\draw[ink,line width=1.3pt] (3,20) -- (66,20);
+
+% four directions
+\path (P) ++(90:26mm)  coordinate (Np);
+\path (P) ++(140:25mm) coordinate (Lp);
+\path (P) ++(40:25mm)  coordinate (Rp);
+\path (P) ++(16:25mm)  coordinate (Vp);
+\draw[arr] (P) -- (Np);
+\draw[arrb] (P) -- (Lp);
+\draw[arrg] (P) -- (Rp);
+\draw[arr] (P) -- (Vp);
+\node[dl,above=1pt] at (Np) {$N$};
+\node[dl,rayc,left=1pt] at (Lp) {$L$};
+\node[dl,grec,right=1pt] at (Rp) {$R$};
+\node[dl,right=1pt] at (Vp) {$V$};
+
+% incidence and reflection angles (N bisects L and R)
+\pic[draw=hotc,line width=0.6pt,angle radius=9mm,angle eccentricity=1.42,
+     "$\theta_i$" {font=\footnotesize,fill=white,inner sep=0.5pt}] {angle=Np--P--Lp};
+\pic[draw=hotc,line width=0.6pt,angle radius=9mm,angle eccentricity=1.42,
+     "$\theta_r$" {font=\footnotesize,fill=white,inner sep=0.5pt}] {angle=Rp--P--Np};
+
+% intersection of N with the arc (marks equal angles)
+\fill ($(P)+(90:9mm)$) circle (0.55pt);
+
+% delta theta: angle between R and V
+\pic[draw=hotc,line width=0.65pt,angle radius=15mm,angle eccentricity=1.22,
+     "$\delta\theta$" {font=\small,fill=white,inner sep=1pt}] {angle=Vp--P--Rp};
+
+\fill (P) circle (1.5pt);
+
+% ================= right: formulas =================
+\node[title] at (80,46) {Phong specular reflection};
+\node[note,anchor=north west] at (80,38) {$R=2(N\cdot L)N-L$};
+\node[note,anchor=north west] at (80,29) {$I_s=k_s\max(0,\cos\delta\theta)^{n}$};
+\node[note,anchor=north west] at (80,18) {$\cos\delta\theta=R\cdot V$};
+\node[note,anchor=north west] at (80,9) {Larger $n$: sharper highlight};
+\end{tikzpicture}

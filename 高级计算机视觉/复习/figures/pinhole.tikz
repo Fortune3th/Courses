@@ -1,0 +1,72 @@
+% pinhole: Pinhole imaging
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  dart/.style={lw,{Stealth[length=2mm,width=1.55mm]}-{Stealth[length=2mm,width=1.55mm]}},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  ray/.style={line width=0.85pt,draw=rayc},
+  ink/.style={line width=0.85pt,draw=black},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= geometry (mm) =================
+\pgfmathsetmacro{\fL}{22}            % focal length (drawing units)
+\pgfmathsetmacro{\ZL}{64}            % object distance
+\pgfmathsetmacro{\XL}{27}            % object height
+\pgfmathsetmacro{\xL}{\fL*\XL/\ZL}   % image height x = fX/Z
+\coordinate (O) at (12,0);                        % optical center
+\path (O) ++(\fL,0) coordinate (I);                % foot on image plane
+\path (O) ++(\ZL,0) coordinate (A);                % foot on object plane
+\path (A) ++(0,\XL) coordinate (P);                % object point
+\path (I) ++(0,\xL) coordinate (Q);                % image point
+\path ($(O)!0.5!(I)$) coordinate (Of);
+\path ($(O)!0.5!(A)$) coordinate (Ofz);
+
+% ================= optical axis =================
+\draw[aux] ($(O)+(-8,0)$) -- ($(A)+(8,0)$);
+
+% ================= image plane =================
+\draw[ray,line width=1.4pt] ($(I)+(0,-8)$) -- ($(I)+(0,17)$);
+\node[dl,rayc,above=1pt] at ($(I)+(0,17)$) {image plane};
+
+% ================= object =================
+\draw[ink,line width=1.4pt] ($(A)+(0,-6)$) -- (P);
+\node[dl,anchor=south east] at ($(A)+(-1.6,28.2)$) {object};
+
+% ================= ray through the center: undeviated =================
+\draw[ray] ($(O)!-0.10!(A)$) -- (P);
+
+% ================= object and image points =================
+\fill[hotc] (P) circle (1.6pt);
+\node[dl,hotc,anchor=south west] at ($(P)+(1.6,0.6)$) {$P$};
+\fill[rayc] (Q) circle (1.5pt);
+\node[dl,rayc,anchor=west] at ($(Q)+(1.3,-1.1)$) {$P'$};
+
+% ================= object height X / image height x =================
+\draw[dart,draw=hotc] ($(A)+(5,0)$) -- ($(A)+(5,\XL)$);
+\node[dl,hotc,right=1pt] at ($(A)+(5,0.5*\XL)$) {$X$};
+\draw[dart,draw=rayc] ($(I)+(-5.5,0)$) -- ($(I)+(-5.5,\xL-1.1)$);
+\node[dl,rayc,anchor=east] at ($(I)+(-6.6,0.45*\xL)$) {$x$};
+\draw[auxd] ($(I)+(-5.5,\xL)$) -- (Q);
+
+% ================= f / Z =================
+\draw[dart,draw=grec] ($(O)+(0,-5)$) -- ($(I)+(0,-5)$);
+\node[dl,grec,below=1pt] at ($(Of)+(0,-5)$) {$f$};
+\draw[dart] ($(O)+(0,-10.5)$) -- ($(A)+(0,-10.5)$);
+\node[dl,below=1pt] at ($(Ofz)+(0,-10.5)$) {$Z$};
+
+\fill (O) circle (1.6pt);
+\node[dl,anchor=north east] at ($(O)+(-1.8,-1.4)$) {$C$};
+
+% ================= notes =================
+\node[title] at (100,31) {Pinhole imaging};
+\node[note,anchor=north west] at (100,23) {$\displaystyle\frac{x}{f}=\displaystyle\frac{X}{Z}$};
+\node[note,anchor=north west] at (100,10) {near large, far small};
+\node[note,anchor=north west] at (100,3.5) {one ray, one point};
+\node[note,anchor=north west] at (100,-3) {no depth from one view};
+\end{tikzpicture}

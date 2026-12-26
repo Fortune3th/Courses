@@ -1,0 +1,42 @@
+% vanishing: Vanishing point depends only on direction
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arrg/.style={lw,->,draw=grec},
+  ray/.style={line width=0.85pt,draw=rayc},
+  hot/.style={line width=0.85pt,draw=hotc},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: finite vanishing point =================
+\draw[lw,fill=rayfill,draw=black!70] (6,8) rectangle (68,42);
+% horizon
+\draw[hot,dash pattern=on 2.6pt off 1.6pt] (6,36.5) -- (68,36.5);
+\node[dl,hotc,anchor=south west] at (7,37.6) {horizon};
+% two converging parallel lines
+\draw[ray,line width=1.5pt] (14,8) -- (37,36.5);
+\draw[ray,line width=1.5pt] (60,8) -- (37,36.5);
+% vanishing point
+\fill[hotc] (37,36.5) circle (1.8pt);
+\node[dl,hotc,anchor=south] at (37,37.6) {vanishing point};
+% notes
+\node[note,anchor=north west] at (6,5.4) {$d_z\neq 0$: finite vanishing point};
+\node[note,anchor=north west] at (6,-1.1) {$u_\infty=f\,d_x/d_z$};
+
+% ================= right: d_z = 0, still parallel =================
+\draw[lw,fill=white,draw=black!70] (80,8) rectangle (142,42);
+\pgfmathsetmacro{\sl}{0.28}
+% three parallel lines + direction arrows (kept inside the box)
+\draw[arrg,line width=0.85pt] (82,8.5) -- (140,{8.5+\sl*58});
+\draw[arrg,line width=0.85pt] (82,15.5) -- (140,{15.5+\sl*58});
+\draw[arrg,line width=0.85pt] (82,22.5) -- (140,{22.5+\sl*58});
+\node[note,anchor=north west] at (80,5.4) {$d_z=0$: still parallel in image};
+\node[note,anchor=north west] at (80,-1.1) {vanishing point at infinity};
+
+% ================= title =================
+\node[title] at (6,48) {Vanishing point depends only on direction};
+\end{tikzpicture}

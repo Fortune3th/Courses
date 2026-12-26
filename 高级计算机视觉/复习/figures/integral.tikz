@@ -1,0 +1,50 @@
+% integral: Integral image: 4 lookups per rectangle
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\colorlet{rayc}{blue!55!black}\colorlet{hotc}{red!62!black}\colorlet{grec}{green!42!black}%
+\colorlet{grayc}{black!55}\colorlet{rayfill}{blue!7}\colorlet{hotfill}{red!7}\colorlet{greffill}{green!7}
+\begin{tikzpicture}[x=1mm,y=1mm,show background rectangle,
+  background rectangle/.style={fill=white,draw=none},
+  >={Stealth[length=2mm,width=1.55mm]},
+  lw/.style={line width=0.7pt,line cap=round,line join=round},
+  arr/.style={lw,->},
+  aux/.style={line width=0.55pt,draw=grayc},
+  auxd/.style={aux,dashed},
+  ray/.style={line width=0.85pt,draw=rayc},
+  dl/.style={font=\small,inner sep=1.4pt},
+  note/.style={font=\small,text=black!80,align=left},
+  title/.style={font=\small\bfseries,text=black!85,anchor=north west}]
+% ================= left: image and query rectangle =================
+% image domain
+\fill[black!4] (10,10) rectangle (68,46);
+\draw[aux] (10,10) rectangle (68,46);
+% axes (image coords: x right, y down)
+\draw[arr] (10,46) -- (72,46) node[dl,anchor=south west] {$x$};
+\draw[arr] (10,46) -- (10,6) node[dl,anchor=north] {$y$};
+\node[dl,above left=-1pt] at (10,46) {$O$};
+
+% query rectangle
+\fill[rayfill] (28,18) rectangle (54,34);
+\draw[ray,line width=1.4pt] (28,18) rectangle (54,34);
+
+% coordinate labels
+\node[dl,above=-1pt] at (28,46) {$x_1$};
+\node[dl,above=-1pt] at (54,46) {$x_2$};
+\node[dl,anchor=east] at (9,34) {$y_1$};
+\node[dl,anchor=east] at (9,18) {$y_2$};
+\draw[auxd] (10,34) -- (28,34);
+\draw[auxd] (10,18) -- (28,18);
+
+% corners A(+) B(-) C(-) D(+)
+\node[dl,grec,above left=-1pt] at (28,34) {$A$};
+\node[dl,hotc,below left=-1pt] at (28,18) {$B$};
+\node[dl,hotc,above right=-1pt] at (54,34) {$C$};
+\node[dl,grec,below right=-1pt] at (54,18) {$D$};
+
+% ================= right: formulas =================
+\node[note,anchor=west] at (73,44) {$S=II(D)-II(B)-II(C)+II(A)$};
+\node[note,anchor=west] at (73,35) {$II(x,y)=\sum_{i\le x}\sum_{j\le y}I(i,j)$};
+\node[note,anchor=west] at (73,25) {$A$: subtracted twice, added back};
+\node[note,anchor=west] at (73,16) {Any rectangle: only 4 lookups};
+
+\node[title] at (2,55) {Integral image: 4 lookups per rectangle};
+\end{tikzpicture}

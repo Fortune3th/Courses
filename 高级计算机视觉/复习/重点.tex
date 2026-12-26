@@ -1,0 +1,1327 @@
+% !TEX program = xelatex
+% 编译：xelatex 重点_知识点公式与证明.tex（跑两遍）
+\documentclass[11pt,fontset=mac]{ctexart}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,angles,quotes,backgrounds,patterns,decorations.markings,intersections,positioning}
+\usepackage{caption}
+\captionsetup{font=small,labelformat=empty,justification=centering,skip=4pt}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\newcounter{none}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{0}
+\setlength{\emergencystretch}{2em}
+\title{重点：知识点、公式与证明}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+范围只含下面这些条目。针孔相机和针孔相机模型是同一模型，写在同一节。符号沿用课件：辐射功率
+\(\psi\)，立体角 \(\omega\)，辐射强度 \(I\)，辐射亮度 \(L\)，辐照度
+\(E\)。
+
+推导前面写明前提。课件直接给定的模型，和由定义推出来的结论，分开写。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{1. 辐射度量学}\label{ux8f90ux5c04ux5ea6ux91cfux5b66}
+
+\subsubsection{1.1 四个量}\label{ux56dbux4e2aux91cf}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+量
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+定义
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+单位
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+问的是什么
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+辐射功率 \(\psi\) & 单位时间传递的辐射能量 & W & 一共有多少功率 \\
+辐射强度 \(I\) & \(d\psi/d\omega\) & W/sr &
+点光源在某方向、单位立体角发出多少功率 \\
+辐射亮度 \(L\) & \(d\psi/(dA\cos\theta\,d\omega)\) & W/(m²·sr) &
+某位置、单位投影面积、单位立体角有多少功率 \\
+辐照度 \(E\) & \(d\psi/dA\) & W/m² & 某表面单位面积一共接收多少功率 \\
+\end{longtable}
+}
+
+点光源没有可分辨的发光面积，所以辐射强度的定义里不除面积。辐射亮度要除投影面积
+\(dA\cos\theta\)。在发光面 \(x_1\) 上计算沿 \(x_1\to x_2\)
+的亮度时，\(\theta\)
+是光源表面法线与传播方向的夹角；在接收点计算时，用接收面的法线夹角。
+
+\subsubsection{1.2 立体角}\label{ux7acbux4f53ux89d2}
+
+平面角是弧长除以半径。立体角是球面面积除以半径平方：
+
+\[
+\omega=\frac{A_{\mathrm{sphere}}}{r^2},\qquad
+d\omega=\frac{dA_{\mathrm{proj}}}{r^2}.
+\]
+
+距离 \(r\) 处、法线与视线夹角为 \(\theta\)
+的微小平面，投到垂直于视线的面积是 \(dA\cos\theta\)，因此
+
+\[
+\boxed{d\omega=\frac{dA\cos\theta}{r^2}.}
+\]
+
+这里的 \(\theta\) 是该小平面法线与观察方向的夹角。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/solid_angle.tikz}
+\caption{立体角：法线与视线的夹角，以及投影面积}
+\end{figure}
+
+\subsubsection{1.3
+球坐标里的立体角}\label{ux7403ux5750ux6807ux91ccux7684ux7acbux4f53ux89d2}
+
+球坐标里，\(\theta\) 是从正 \(z\) 轴量起的极角，\(\phi\) 是绕 \(z\)
+轴的方位角。这个 \(\theta\) 和上一节透视缩短里的 \(\theta\)
+不是同一个角。
+
+球面上两条微小边长是 \(r\,d\theta\) 和 \(r\sin\theta\,d\phi\)，所以
+
+\[
+dA=r^2\sin\theta\,d\theta\,d\phi,
+\]
+
+\[
+\boxed{d\omega=\sin\theta\,d\theta\,d\phi.}
+\]
+
+\textbf{整球面积分。}
+
+\[
+\begin{aligned}
+\Omega_{\mathrm{sphere}}
+&=\int_0^{2\pi}\int_0^{\pi}\sin\theta\,d\theta\,d\phi
+=\int_0^{2\pi}\Bigl[-\cos\theta\Bigr]_0^{\pi}\,d\phi\\
+&=\int_0^{2\pi}\bigl(1-(-1)\bigr)\,d\phi
+=4\pi.
+\end{aligned}
+\]
+
+半球是 \(\theta\) 从 \(0\) 到 \(\pi/2\)：\(-\cos\theta\) 从 \(1\) 变到
+\(0\)，再乘 \(2\pi\)，得到 \(2\pi\)。单位是 sr。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/sphere_patch.tikz}
+\caption{球坐标小面片：两条边是 $r\,d\theta$ 和 $r\sin\theta\,d\phi$}
+\end{figure}
+
+\[
+\boxed{\Omega_{\mathrm{sphere}}=4\pi\ \mathrm{sr},\qquad \Omega_{\mathrm{hemisphere}}=2\pi\ \mathrm{sr}.}
+\]
+
+\subsubsection{1.4
+两个面片之间的辐射亮度}\label{ux4e24ux4e2aux9762ux7247ux4e4bux95f4ux7684ux8f90ux5c04ux4eaeux5ea6}
+
+\(dA_1\) 发光，\(dA_2\) 接收，距离 \(r\)，两侧法线与连线的夹角为
+\(\theta_1,\theta_2\)。接收面在光源处张开的立体角是
+
+\[
+d\omega_1=\frac{dA_2\cos\theta_2}{r^2}.
+\]
+
+按辐射亮度的定义，
+
+\[
+L(x_1,x_1\to x_2)
+=\frac{d\psi}{dA_1\cos\theta_1\,d\omega_1}
+=\frac{r^2\,d\psi}{dA_1\,dA_2\cos\theta_1\cos\theta_2}.
+\]
+
+右边对调两个面片不变。因此在真空中、沿直线、没有吸收和散射时，
+
+\[
+\boxed{L(x_1,x_1\to x_2)=L(x_2,x_1\to x_2).}
+\]
+
+沿同一条光线，辐射亮度不变。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/two_patches.tikz}
+\caption{两个面片：距离 $r$，两侧法线与连线的夹角 $\theta_1$、$\theta_2$}
+\end{figure}
+
+\subsubsection{1.5 辐照度}\label{ux8f90ux7167ux5ea6}
+
+接收面上的辐照度把所有入射方向加起来。每一束的贡献是
+
+\[
+dE=L_i(x,\omega_i)\cos\theta_i\,d\omega_i,
+\]
+
+\[
+\boxed{E(x)=\int_{\Omega^+}L_i\cos\theta_i\,d\omega_i.}
+\]
+
+\(\Omega^+\) 是表面上方半球。\(\cos\theta_i\)
+来自投影面积：同样的入射亮度，越斜，单位面积分到的功率越少。
+
+\textbf{点光源。} 点光源只占一个方向，\(d\psi=I\,d\omega\)，而
+\(d\omega=dA\cos\theta/r^2\)，所以
+
+\[
+E=\frac{d\psi}{dA}=\boxed{\frac{I\cos\theta}{r^2}.}
+\]
+
+两项分别是距离平方反比和入射角余弦。
+
+\subsubsection{1.6
+均匀圆盘的辐照度}\label{ux5747ux5300ux5706ux76d8ux7684ux8f90ux7167ux5ea6}
+
+半径 \(R\)、辐射亮度恒为 \(L\) 的圆盘，正下方距离 \(h\)
+处有一块与圆盘平行的小接收面 \(dA_0\)。圆盘上径向坐标 \(r\)、方位角
+\(\phi\)，
+
+\[
+\cos\theta=\frac{h}{\sqrt{h^2+r^2}},\qquad dA=r\,dr\,d\phi.
+\]
+
+从圆盘面元到接收面元的功率，用第 1.4 节的对称表达式：
+
+\[
+d^2P
+=L\,(dA\cos\theta)\,\frac{dA_0\cos\theta}{h^2+r^2}
+=L\frac{r h^2}{(h^2+r^2)^2}\,dr\,d\phi\,dA_0.
+\]
+
+对圆盘积分：
+
+\[
+E=2\pi L h^2\int_0^R\frac{r}{(h^2+r^2)^2}\,dr.
+\]
+
+令 \(u=h^2+r^2\)，\(du=2r\,dr\)。积分变成
+
+\[
+\int_{h^2}^{h^2+R^2}\frac{1}{2}u^{-2}\,du
+=\frac12\left(\frac{1}{h^2}-\frac{1}{h^2+R^2}\right)
+=\frac{R^2}{2h^2(h^2+R^2)}.
+\]
+
+因此
+
+\[
+\boxed{E=L\frac{\pi R^2}{h^2+R^2}.}
+\]
+
+\(h\gg R\) 时，\(E\approx L\pi R^2/h^2\)。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/disk.tikz}
+\caption{圆盘光源：高度 $h$、半径 $R$、视线与法线的夹角 $\theta$}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{2. Lambertian 与 Phong}\label{lambertian-ux4e0e-phong}
+
+\subsubsection{2.1 BRDF}\label{brdf}
+
+BRDF 回答：从 \(\omega_i\) 照来的光，有多少变成沿 \(\omega_o\)
+离开的辐射亮度。
+
+\[
+f_r(\omega_i,\omega_o)=\frac{dL_o(\omega_o)}{dE_i(\omega_i)}.
+\]
+
+单位是 \(\mathrm{sr}^{-1}\)。对入射半球积分：
+
+\[
+L_o(\omega_o)=\int_{\Omega^+}f_r(\omega_i,\omega_o)\,L_i(\omega_i)\cos\theta_i\,d\omega_i.
+\]
+
+课件用局部反射：一点的出射只依赖该点的入射。
+
+\subsubsection{2.2 Lambertian}\label{lambertian}
+
+Lambertian 表面的 BRDF
+是常数。给定光照后，出射辐射亮度不随观察方向改变，但随光照方向改变。
+
+课件的 Lambert 定律：
+
+\[
+\boxed{B(x)=\rho_d(x)\bigl(N(x)\cdot S_d(x)\bigr).}
+\]
+
+\(B\) 是课件里的 radiosity，\(\rho_d\) 是漫反射反照率，\(N\)
+是单位法线，\(S_d\)
+是带强度的光源向量。点积为负的区域照不到，要另作遮挡处理。
+
+观察方向不出现在式子里。换个角度看同一块理想漫反射表面，亮度不变；光源方向变斜，\(N\cdot S_d\)
+变小，亮度下降。
+
+\subsubsection{2.3 镜面方向}\label{ux955cux9762ux65b9ux5411}
+
+设 \(N,L\) 是单位向量，\(L\) 从表面指向光源。理想反射方向：
+
+\[
+\boxed{R=2(N\cdot L)N-L.}
+\]
+
+\textbf{验证。}
+\(R\cdot N=2(N\cdot L)-(L\cdot N)=N\cdot L\)，入射角等于反射角。
+
+\[
+\|R\|^2=4(N\cdot L)^2-4(N\cdot L)(N\cdot L)+\|L\|^2=1.
+\]
+
+所以 \(R\) 也是单位向量。
+
+\subsubsection{2.4 Phong 镜面项}\label{phong-ux955cux9762ux9879}
+
+真实高光集中在 \(R\) 附近。课件用
+
+\[
+\boxed{I_s=k_s\max(0,\cos\delta\theta)^n.}
+\]
+
+\(\delta\theta\) 是观察方向和 \(R\) 的夹角，\(k_s\) 是强度，\(n\)
+是高光指数。单位向量下 \(\cos\delta\theta=R\cdot V\)，\(V\)
+指向观察者。夹角超过 \(90^\circ\) 时 \(\max(0,\cdot)\) 把背面高光去掉。
+
+\(n\) 变大时，小于 1
+的余弦被抬到更高次方，衰减更快，高光更小。光源移动改变 \(R\)
+的方向，也就是高光在表面上的位置。
+
+课件把两部分加起来：\(I=I_{\mathrm{diffuse}}+I_{\mathrm{specular}}\)。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/phong.tikz}
+\caption{法线 $N$、指向光源的 $L$、镜面方向 $R$、观察方向 $V$，以及夹角 $\delta\theta$}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{3. 光度立体视觉}\label{ux5149ux5ea6ux7acbux4f53ux89c6ux89c9}
+
+固定相机和物体，只改变已知光照，恢复法线、反照率和形状。假设：Lambertian、局部光照、光源方向已知、正交投影。
+
+第 \(j\) 张图的亮度：
+
+\[
+I_j(x,y)=k\rho(x,y)\bigl(N(x,y)\cdot S_j\bigr).
+\]
+
+令 \(g=\rho N\)，\(V_j=kS_j\)，则 \(I_j=V_j^\top g\)。\(n\) 张图叠成
+
+\[
+\boxed{\mathbf i=Vg.}
+\]
+
+\(\mathbf i\) 是 \(n\times 1\)，\(V\) 是 \(n\times 3\)，每一行是一个
+\(V_j^\top\)，\(g\) 是 \(3\times 1\)。
+
+\textbf{最小二乘。} 最小化 \(\|Vg-\mathbf i\|_2^2\)。对 \(g\) 求导得
+\(2V^\top(Vg-\mathbf i)\)。令导数为 0：
+
+\[
+V^\top V g=V^\top\mathbf i.
+\]
+
+\(V\) 列满秩时，
+
+\[
+\boxed{g^*=(V^\top V)^{-1}V^\top\mathbf i.}
+\]
+
+因为 \(g=\rho N\)，\(\|N\|=1\)，\(\rho\ge 0\)，
+
+\[
+\boxed{\rho=\|g\|_2,\qquad N=\frac{g}{\|g\|_2}\quad(g\neq 0).}
+\]
+
+\textbf{从法线到高度。} 课件把曲面写成 \(z=f(x,y)\)，法线取
+
+\[
+N=\frac{(f_x,f_y,1)^\top}{\sqrt{f_x^2+f_y^2+1}}.
+\]
+
+\(g\) 与 \(N\) 平行，所以
+
+\[
+\boxed{f_x=\frac{g_1}{g_3},\qquad f_y=\frac{g_2}{g_3}\quad(g_3\neq 0).}
+\]
+
+沿路径 \((0,0)\to(x,0)\to(x,y)\) 积分：
+
+\[
+f(x,y)=\int_0^x f_x(s,0)\,ds+\int_0^y f_y(x,t)\,dt+C.
+\]
+
+\(C=f(0,0)\) 不能由法线决定，高度有一个整体偏移。
+
+若 \(f\) 二阶连续，混合偏导相等：
+
+\[
+\frac{\partial f_x}{\partial y}=\frac{\partial f_y}{\partial x},
+\]
+
+也就是
+
+\[
+\frac{\partial}{\partial y}\left(\frac{g_1}{g_3}\right)=\frac{\partial}{\partial x}\left(\frac{g_2}{g_3}\right).
+\]
+
+有噪声时只能近似满足，不同积分路径会给出不同高度。阴影、互反射、非
+Lambertian 和高光都会让 \(I=k\rho(N\cdot S)\) 不再成立。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/photometric.tikz}
+\caption{三盏已知光源、表面法线，相机正交投影}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{4.
+针孔相机与针孔相机模型}\label{ux9488ux5b54ux76f8ux673aux4e0eux9488ux5b54ux76f8ux673aux6a21ux578b}
+
+光心为原点，光轴为 \(Z\)。虚拟像平面在光心前方，焦距 \(f\)。空间点
+\((X,Y,Z)\) 和像点 \((x,y)\) 是相似三角形：
+
+\[
+\frac{x}{f}=\frac{X}{Z},\qquad\frac{y}{f}=\frac{Y}{Z},\qquad Z\neq 0.
+\]
+
+\[
+\boxed{(X,Y,Z)\longmapsto\left(\frac{fX}{Z},\frac{fY}{Z}\right).}
+\]
+
+除以深度产生近大远小。同一条光线上的点落到同一个像点，所以单张图恢复不出深度。直线的共线性还在；长度、夹角、平行性一般不再保持。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/pinhole.tikz}
+\caption{针孔相似三角形：$x/f = X/Z$}
+\end{figure}
+
+写成像素，零斜切：
+
+\[
+\boxed{u=f_x\frac{X}{Z}+u_0,\qquad v=f_y\frac{Y}{Z}+v_0.}
+\]
+
+\(f_x,f_y\) 是像素单位的焦距，\((u_0,v_0)\) 是主点。已知深度可以反投影：
+
+\[
+X=\frac{(u-u_0)Z}{f_x},\qquad Y=\frac{(v-v_0)Z}{f_y}.
+\]
+
+内参把归一化坐标变成像素。外参把世界点变到相机坐标，\(\mathbf X_c=R\mathbf X_w+\mathbf t\)。合起来
+
+\[
+\boxed{\tilde{\mathbf p}\sim K[R\mid\mathbf t]\tilde{\mathbf X}_w,}
+\qquad
+K=\begin{pmatrix}f_x&\gamma&u_0\\0&f_y&v_0\\0&0&1\end{pmatrix}.
+\]
+
+\(\gamma\) 是斜切，多数相机取
+0。矩阵乘法是线性的，最后除以第三个分量仍然非线性。
+
+例：\(R=I\)，\(\mathbf t=0\)，\(f_x=f_y=800\)，主点 \((320,240)\)，点
+\((2,0,4)\)。
+
+\[
+u=800\cdot\frac{2}{4}+320=720,\qquad v=240.
+\]
+
+深度改成 8，\(u=520\)。横向偏移没变，离主点的像素距离减半。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{5. 光圈系数}\label{ux5149ux5708ux7cfbux6570}
+
+\[
+\boxed{N=\frac{f}{D}.}
+\]
+
+\(D\) 是有效入瞳直径，\(f\) 是焦距。焦距固定时，\(D\) 越大，\(N\) 越小。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/aperture.tikz}
+\caption{入瞳直径 $D$ 与焦距 $f$，$N = f/D$}
+\end{figure}
+
+课件给出的像面辐照度：
+
+\[
+E=\frac{\pi}{4}\left(\frac{D}{f}\right)^2 L\cos^4\alpha
+=\frac{\pi}{4}\frac{1}{N^2}L\cos^4\alpha.
+\]
+
+在这组假设下 \(E\propto 1/N^2\)。\(N\) 减小，像面更亮。\(\cos^4\alpha\)
+是离轴衰减，\(\alpha\) 是相对光轴的角度。
+
+\(N\)
+小也意味着同样的对焦误差对应更大的模糊斑，景深更浅。视场由焦距和传感器尺寸决定，
+
+\[
+\mathrm{FOV}=2\arctan\left(\frac{d}{2f}\right).
+\]
+
+这里的 \(d\) 是传感器一边的长度。孔径直径是 \(D\)。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{6. 消失点}\label{ux6d88ux5931ux70b9}
+
+一组平行线的方向是 \(\mathbf d\)，直线写成
+\(\mathbf X(t)=\mathbf X_0+t\mathbf d\)。用针孔投影，\(t\to\infty\)
+时起点相对 \(t\mathbf d\) 可以忽略。\(d_z\neq 0\) 时
+
+\[
+u_\infty=f\frac{d_x}{d_z},\qquad v_\infty=f\frac{d_y}{d_z}.
+\]
+
+消失点只由方向决定。\(d_z=0\)
+时方向平行于像平面，消失点在无穷远，这些线在图像上仍平行。
+
+方向的齐次坐标是 \((\mathbf d^\top, 0)^\top\)。代入 \(K[R\mid t]\)
+时，平移列乘到 0 上：
+
+\[
+\boxed{\tilde{\mathbf v}\sim KR\mathbf d.}
+\]
+
+消失点给不出平移
+\(\mathbf t\)。投影矩阵的前三列分别是世界三个坐标轴方向的消失点，因为
+\((1,0,0,0)^\top\) 正好取出第一列。第四列是世界原点的像。
+
+三个两两垂直的方向 \(\mathbf e_i\)，消失点 \(\mathbf v_i\)，满足
+\(\lambda_i\mathbf v_i=KR\mathbf e_i\)。左乘 \(K^{-1}\)
+得到相机坐标里的方向。\(i\neq j\) 时这两个方向垂直，\(R^\top R=I\)，所以
+
+\[
+\boxed{\mathbf v_i^\top K^{-\top}K^{-1}\mathbf v_j=0.}
+\]
+
+这是用正交消失点求内参的方程。求出 \(K\) 后把 \(K^{-1}\mathbf v_i\)
+归一化，得到 \(R\) 的列。消失点在无穷远等退化配置下可能没有唯一解。
+
+一个平面上所有方向的消失点组成该平面的消失线。水平地面的消失线是地平线。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/vanishing.tikz}
+\caption{有限消失点，以及平行于像平面的方向在图像上仍平行}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{7. 图像梯度}\label{ux56feux50cfux68afux5ea6}
+
+灰度 \(I(x,y)\) 的中心差分：
+
+\[
+I_x\approx\frac{I(x+1,y)-I(x-1,y)}{2},\qquad
+I_y\approx\frac{I(x,y+1)-I(x,y-1)}{2}.
+\]
+
+分母是 2，因为从 \(x-1\) 到 \(x+1\) 跨了两个像素间隔。幅值和方向：
+
+\[
+\boxed{m=\sqrt{I_x^2+I_y^2},\qquad \theta=\operatorname{atan2}(I_y,I_x).}
+\]
+
+\(m\) 大的地方是边缘或纹理。\(\theta\)
+指向亮度增加的方向，边缘本身与这个方向垂直。HOG 用 \(m\) 当权重、用
+\(\theta\) 进方向直方图。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/gradient.tikz}
+\caption{梯度指向变亮方向，边缘与梯度垂直}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{8. 霍夫变换}\label{ux970dux592bux53d8ux6362}
+
+一条直线可以写成法线式。法线与 \(x\) 轴夹角
+\(\theta\)，原点到直线的有符号距离 \(\rho\)。直线上的点 \((x,y)\) 满足
+
+\[
+\boxed{\rho=x\cos\theta+y\sin\theta.}
+\]
+
+单位法线是
+\((\cos\theta,\sin\theta)\)。直线上任意点与原点的连线在法线上的投影等于
+\(\rho\)。
+
+一个图像点 \((x,y)\) 对应许多
+\((\rho,\theta)\)，在参数平面上形成一条正弦曲线。同一条直线上的点共用一个
+\((\rho,\theta)\)，这些正弦曲线交于该点，投票形成峰值。
+
+霍夫变换是每个数据点向可能的参数投票，再找峰值。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/hough.tikz}
+\caption{法线式直线，以及参数平面上交于同一 $(\rho,\theta)$ 的正弦曲线}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{9. RANSAC}\label{ransac}
+
+RANSAC 从含外点的匹配里估几何模型。抽的是数据点。
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  抽该模型所需的最少点。
+\item
+  用这些点算一个候选模型。
+\item
+  用全部点统计内点。重投影误差 \(r_i<\delta\) 的是内点。
+\item
+  重复，保留内点最多的模型。
+\item
+  用全部内点再拟合一次。
+\end{enumerate}
+
+设内点比例 \(w\)，每次独立抽 \(s\) 个点，\(s\) 个全是内点的概率是
+\(w^s\)。希望 \(N\) 次里至少成功一次的概率达到 \(p\)。全部失败的概率是
+\((1-w^s)^N\)。令
+
+\[
+(1-w^s)^N\le 1-p.
+\]
+
+\(\ln(1-w^s)<0\)，取对数后不等号反向：
+
+\[
+\boxed{N\ge\frac{\ln(1-p)}{\ln(1-w^s)}.}
+\]
+
+\(w\) 下降时所需轮数上升得很快。
+
+RANSAC
+是抽样、拟合、再拿全体数据验证。霍夫变换是全体数据向参数空间投票。内点很少时，\(w^s\)
+很小，普通 RANSAC 要抽很多次。参数只有 \((\rho,\theta)\)
+两维时，霍夫投票直接找峰。参数维数很高时，投票格子会变贵。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{10. 积分图}\label{ux79efux5206ux56fe}
+
+\[
+II(x,y)=\sum_{i\le x}\sum_{j\le y}I(i,j).
+\]
+
+边界外记 0。递推：
+
+\[
+II(x,y)=I(x,y)+II(x-1,y)+II(x,y-1)-II(x-1,y-1).
+\]
+
+右边前两项都含左上角 \(II(x-1,y-1)\)，所以减一次。
+
+矩形 \(x_1<i\le x_2\)、\(y_1<j\le y_2\) 的像素和：
+
+\[
+\boxed{S=II(x_2,y_2)-II(x_1,y_2)-II(x_2,y_1)+II(x_1,y_1).}
+\]
+
+\textbf{证明。} \(II(x_2,y_2)\) 是左上大矩形。减去 \(II(x_1,y_2)\)
+去掉左边一条，减去 \(II(x_2,y_1)\) 去掉上边一条。左上角 \(II(x_1,y_1)\)
+被减了两次，加回来一次。任意大小的矩形都是 4 次数组访问。
+
+Haar
+特征是白矩形像素和减黑矩形像素和，\(f=S_{\mathrm{white}}-S_{\mathrm{black}}\)。每个矩形和都是
+\(O(1)\)，一个 Haar 特征也是 \(O(1)\)。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/integral.tikz}
+\caption{矩形四角：左上、右下相加，另外两角相减}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{11. AdaBoost}\label{adaboost}
+
+样本 \((x_i,y_i)\)，\(y_i\in\{-1,+1\}\)，弱分类器
+\(h_t(x)\in\{-1,+1\}\)。初始权重 \(w_i^{(1)}=1/N\)。
+
+第 \(t\) 轮选加权错误率最小的弱分类器：
+
+\[
+\epsilon_t=\sum_{i=1}^{N}w_i^{(t)}\,\mathbb I(h_t(x_i)\neq y_i).
+\]
+
+\[
+\boxed{\alpha_t=\frac12\ln\frac{1-\epsilon_t}{\epsilon_t}.}
+\]
+
+\(\alpha_t>0\) 当且仅当 \((1-\epsilon_t)/\epsilon_t>1\)，即
+\(\epsilon_t<1/2\)。\(\epsilon_t=1/2\) 时
+\(\alpha_t=0\)，这一轮不改变最终投票。\(\epsilon_t>1/2\) 时
+\(\alpha_t<0\)，把 \(h_t\) 反号后错误率变成 \(1-\epsilon_t<1/2\)。
+
+权重更新：
+
+\[
+\boxed{w_i^{(t+1)}=\frac{w_i^{(t)}\exp(-\alpha_t y_i h_t(x_i))}{Z_t}.}
+\]
+
+\(Z_t\) 使新权重和为 1。判对时 \(y_i h_t=1\)，因子是
+\(e^{-\alpha_t}\)；判错时 \(y_i h_t=-1\)，因子是
+\(e^{\alpha_t}\)。\(\alpha_t>0\) 时错样本相对变重。
+
+最终
+
+\[
+\boxed{H(x)=\operatorname{sign}\left(\sum_{t=1}^{T}\alpha_t h_t(x)\right).}
+\]
+
+\(w_i\) 是样本权重，影响后面几轮的训练。\(\alpha_t\)
+是分类器的投票权重。
+
+在 Viola--Jones 里，每个弱分类器是一个 Haar
+特征加阈值和方向。每一轮在全体候选里选加权错误率最低的那个，特征选择和分类器训练是同一步。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{12. Cascade}\label{cascade}
+
+滑动窗口里绝大多数不是人脸。级联把多个强分类器串起来：前面的级用很少的特征丢掉明显的非人脸，后面的级处理剩下的难窗口。任一级拒绝，这个窗口就结束。全部通过才留作候选人脸。
+
+第 \(i\) 级在已经通过前面各级的条件下，检测率 \(d_i\)，误报率
+\(f_i\)。真正的人脸要被留下，必须每一级都接受：
+
+\[
+\boxed{D=\prod_{i=1}^{K}d_i,\qquad F=\prod_{i=1}^{K}f_i.}
+\]
+
+\(F\)
+是非人脸窗口依次通过每一级的条件概率连乘。级增多，总体误报率下降，总体检测率也连乘变小。
+
+训练时每级先定检测率和误报率目标，用 AdaBoost
+加弱分类器，再用阈值保住检测率。当前级错放进来的非人脸窗口，变成下一级的负样本。
+
+课件里的一个数量级：大约 200 个特征可以做到约 95\% 检测率、约
+\(1/14084\) 的误报率。一张图仍有大量窗口，误报会累积，级联把 \(F\)
+再乘小。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{13. PCA}\label{pca}
+
+样本 \(x_i\in\mathbb R^d\)，
+
+\[
+\mu=\frac1N\sum_{i=1}^{N}x_i,\qquad
+\Sigma=\frac1N\sum_{i=1}^{N}(x_i-\mu)(x_i-\mu)^\top.
+\]
+
+单位向量 \(u\) 上的投影方差：
+
+\[
+\operatorname{Var}(u)=\frac1N\sum_i\bigl[u^\top(x_i-\mu)\bigr]^2=u^\top\Sigma u.
+\]
+
+在 \(u^\top u=1\) 下最大化 \(u^\top\Sigma u\)。拉格朗日函数
+
+\[
+\mathcal L=u^\top\Sigma u-\lambda(u^\top u-1).
+\]
+
+\(\Sigma\) 对称，对 \(u\) 求导得 \(2\Sigma u-2\lambda u=0\)，即
+
+\[
+\boxed{\Sigma u=\lambda u.}
+\]
+
+左乘
+\(u^\top\)：\(u^\top\Sigma u=\lambda\)。最大投影方差就是最大特征值，方向是对应的单位特征向量。其余主成分按特征值从大到小取，实对称矩阵不同特征值的特征向量正交。
+
+人脸识别：把对齐的人脸拉成向量，取前 \(k\)
+个特征向量作为特征脸。训练图像和测试图像都用同一组 \(u_j\) 和同一个
+\(\mu\) 投影，
+
+\[
+w_j=u_j^\top(x-\mu).
+\]
+
+身份用 \(\|w-w_i\|_2\) 的最近邻决定。投影用的是特征向量。重建
+\(\hat x=\mu+\sum_{j=1}^{k}w_j u_j\)。测试时不重新算 PCA。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{14. Kernel PCA}\label{kernel-pca}
+
+线性 PCA 找的是直线方向。课件用圆环说明限制。理想均匀圆环
+\(x=r\cos\theta\)，\(y=r\sin\theta\)，\(\theta\) 在 \([0,2\pi)\)
+上均匀。沿与横轴夹角 \(\alpha\) 的单位方向投影：
+
+\[
+z=r\cos(\theta-\alpha).
+\]
+
+\(\mathbb E[\cos^2\varphi]=1/2\)，所以
+\(\operatorname{Var}(z)=r^2/2\)，与 \(\alpha\)
+无关。每个方向的方差一样。有限样本或不均匀采样不会严格等于这个值。
+
+Kernel PCA 先做非线性映射 \(\phi\)，再在 \(\phi(x)\) 的空间里做
+PCA。核函数
+
+\[
+K(x_i,x_j)=\langle\phi(x_i),\phi(x_j)\rangle
+\]
+
+代替显式的 \(\phi\)。RBF 核：
+
+\[
+K(x_i,x_j)=\exp\left(-\frac{\|x_i-x_j\|^2}{2\sigma^2}\right),\qquad\sigma>0.
+\]
+
+\textbf{中心化后的特征值问题。} 设 \(\phi\)
+已经减去均值，\(\sum_i\phi(x_i)=0\)。特征空间协方差
+
+\[
+C=\frac1N\sum_{i=1}^{N}\phi(x_i)\phi(x_i)^\top.
+\]
+
+\(Cv=\lambda v\) 的特征向量落在 \(\{\phi(x_i)\}\) 张成的子空间里，写成
+\(v=\sum_j\alpha_j\phi(x_j)\)。两边左乘 \(\phi(x_k)^\top\)，得到
+\((1/N)K^2\alpha=\lambda K\alpha\)。在 \(K\) 的值域上，这与
+\(K\alpha=N\lambda\alpha\) 给出同一组方向。
+
+映射没有事先中心化时，用 \(H=I-\mathbf 1\mathbf 1^\top/N\)：
+
+\[
+\boxed{\widetilde K=HKH.}
+\]
+
+再对 \(\widetilde K\)
+做特征值分解。\(\sigma\)、核的种类和保留的维数都影响结果。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{15. SVM}\label{svm}
+
+线性 SVM 找最大间隔的分类平面 \(w^\top x+b=0\)。标签 \(y_i\in\{-1,+1\}\)
+时，硬间隔要求
+
+\[
+y_i(w^\top x_i+b)\ge 1.
+\]
+
+两个支持平面 \(w^\top x+b=\pm 1\) 的差是 2。平行平面的距离是
+\(|c_1-c_2|/\|w\|_2\)，所以间隔是
+
+\[
+\boxed{\frac{2}{\|w\|_2}.}
+\]
+
+\begin{figure}[htbp]
+\centering
+\input{figures/svm.tikz}
+\caption{两条支持平面之间的间隔是 $2/\lVert w\rVert$，$w$ 垂直于分界面}
+\end{figure}
+
+最大化间隔等价于
+
+\[
+\min_{w,b}\frac12\|w\|_2^2
+\quad\text{s.t.}\quad
+y_i(w^\top x_i+b)\ge 1.
+\]
+
+对偶解给出 \(w=\sum_i\alpha_i y_i x_i\)，决策函数
+
+\[
+f(x)=\sum_i\alpha_i y_i\,x_i^\top x+b.
+\]
+
+只有 \(\alpha_i>0\) 的样本进入求和，它们是支持向量。
+
+核替换内积。\(K(x_i,x_j)=\langle\phi(x_i),\phi(x_j)\rangle\) 时
+
+\[
+\boxed{f(x)=\sum_i\alpha_i y_i K(x_i,x)+b.}
+\]
+
+实对称核要让任意有限样本的 Gram 矩阵半正定，才对应某个 \(\phi\)
+的内积。核 SVM 在 \(\phi\) 的空间里仍是线性平面，映回原来的 \(x\)
+就是非线性边界。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{16. HOG}\label{hog}
+
+HOG 是固定的特征提取。对图像求第 7 节的梯度幅值 \(m\) 和方向
+\(\theta\)。
+
+图像分成 cell，常见是 \(8\times 8\) 像素。每个 cell 把方向分成若干
+bin，用 \(m\) 做投票权重。相邻 cell 组成 block，在 block
+内归一化，减轻光照整体缩放的影响。
+
+\[
+H=\mathcal H(I).
+\]
+
+方向 bin 的个数不等于最后的特征维数。经典实现里一个位置可以是 31
+维，那是 bin、归一化和额外通道拼出来的。
+
+HOG 金字塔把图像缩放到多个尺度再各提一次。线性 SVM
+的权重可以摆回特征图的形状，变成 HOG filter。位置 \(p\) 的得分是
+
+\[
+S(p)=\langle F,\phi(p,H)\rangle.
+\]
+
+filter 是学出来的模板。HOG 本身是算梯度直方图的过程。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{17.
+CNN：卷积、池化、ResNet}\label{cnnux5377ux79efux6c60ux5316resnet}
+
+\subsubsection{17.1 卷积}\label{ux5377ux79ef}
+
+框架里的卷积核通常不翻转，计算的是互相关。单通道：
+
+\[
+\boxed{
+Y(i,j)=\sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1}W(u,v)\,X(i+u,j+v)+b.
+}
+\]
+
+多通道再对输入通道求和。输出长度
+
+\[
+H_{\mathrm{out}}=\left\lfloor\frac{H+2P-K}{S}\right\rfloor+1.
+\]
+
+\(P\) 是每侧 padding，\(K\) 是核长度，\(S\)
+是步长。核完全落在填充后输入里的最后起点是 \(H+2P-K\)，每隔 \(S\)
+一格，起点个数就是这个式子。
+
+\(1\times 1\)
+卷积只在每个像素上混合通道，用来改变通道数。没有非线性时，几层卷积叠起来仍是一个线性滤波器。ReLU
+\(\max(0,x)\) 让负响应变 0，堆叠之后才能表示非线性映射。
+
+\subsubsection{17.2 池化}\label{ux6c60ux5316}
+
+最大池化取窗口里的最大值，平均池化取窗口均值。普通池化缩小高和宽，通道数不变。最大池化对窗口内的小平移不敏感：最大值还在这个窗口里，输出就不变。
+
+\subsubsection{17.3 ResNet}\label{resnet}
+
+残差块学习
+
+\[
+\boxed{H(x)=F(x)+x.}
+\]
+
+\(F\) 是几层卷积组成的残差分支。\(x\) 和 \(F(x)\) 尺寸不同时，用
+\(1\times 1\) 卷积把捷径投影到同一形状。
+
+对损失 \(L\)，
+
+\[
+\frac{\partial L}{\partial x}
+=\frac{\partial L}{\partial H}\left(\frac{\partial F}{\partial x}+I\right).
+\]
+
+括号里的 \(I\) 不经过 \(F\) 的权重。即使 \(\partial F/\partial x\)
+很小，梯度仍有一条直接回到 \(x\) 的路径。相加之后通常再接激活。ResNet
+的捷径是逐元素相加。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{18. ViT}\label{vit}
+
+图像切成小块，每块线性映射成一个
+token，加上位置编码。位置编码补上这块在图像中的位置，因为自注意力本身只看
+token 的内容。再添一个 CLS token，经过 Transformer encoder，用 CLS
+的输出做分类。
+
+\[
+\boxed{
+\operatorname{Attention}(Q,K,V)
+=\operatorname{Softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.
+}
+\]
+
+\(d_k\) 是 key 的维度。若 \(q,k\) 的各分量独立、方差为 1，点积是 \(d_k\)
+项的和，方差是 \(d_k\)。除以 \(\sqrt{d_k}\) 后，softmax 的输入回到方差为
+1 的量级。多头是几组不同的 \(Q,K,V\) 并行，再拼起来。
+
+卷积只在核的局部窗口里混合。ViT 的每一块可以直接注意到其他块。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{19. YOLO}\label{yolo}
+
+YOLO 是单阶段检测：图像过一次网络，直接得到框和类别。
+
+YOLOv1 把图像分成 \(S\times S\) 格。每个格子预测 \(B\)
+个框和一组条件类别概率。每个框有
+\((x,y,w,h,\mathrm{confidence})\)，输出尺寸是
+
+\[
+\boxed{S\times S\times(5B+C).}
+\]
+
+原始设置 \(S=7\)，\(B=2\)，\(C=20\)，输出
+\(7\times 7\times 30\)。物体中心落在哪个格子，那个格子负责这个物体。一个格子的
+\(B\) 个框里，与标注框 IoU 最大的那个负责定位。
+
+\[
+\boxed{\mathrm{Confidence}=P(\mathrm{Object})\cdot\mathrm{IoU}(\mathrm{Pred},\mathrm{GT}).}
+\]
+
+训练损失包含定位、置信度和分类三项。推理时用阈值去掉低置信度框，再用 NMS
+去掉重叠框。
+
+\[
+\mathrm{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}.
+\]
+
+课件里的 YOLOv8 是 Backbone 提特征、Neck 融合多尺度、Head
+预测类别和框，然后 NMS。Head 是 anchor-free，分类和回归分支分开。YOLOv1
+的格子公式不能直接套到 YOLOv8。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{20. 视差与深度}\label{ux89c6ux5deeux4e0eux6df1ux5ea6}
+
+两相机已标定、已校正，光轴平行，像素焦距同为 \(f\)，主点水平坐标同为
+\(c_x\)。基线 \(B\) 是两光心的距离。左光心为原点，右光心在
+\((B,0,0)\)。点 \((X,Y,Z)\)：
+
+\[
+u_L=f\frac{X}{Z}+c_x,\qquad
+u_R=f\frac{X-B}{Z}+c_x.
+\]
+
+相减，\(X\) 和 \(c_x\) 消去：
+
+\[
+d=u_L-u_R=\frac{fB}{Z}.
+\]
+
+\[
+\boxed{Z=\frac{fB}{d}.}
+\]
+
+\(f,B,Z>0\) 时
+\(d>0\)。视差大则近，视差小则远。主点不同时，先减各自的主点再相减。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/stereo.tikz}
+\caption{平行双目：基线 $B$、焦距 $f$、深度 $Z$，视差是两个像点相对各自主点的差}
+\end{figure}
+
+对 \(d\) 求导。\(Z=fB\,d^{-1}\)，
+
+\[
+\frac{dZ}{dd}=-\frac{fB}{d^2}=-\frac{Z^2}{fB}.
+\]
+
+\(\Delta d\) 较小时
+
+\[
+\boxed{\Delta Z\approx-\frac{Z^2}{fB}\Delta d.}
+\]
+
+同样的视差误差，深度误差随 \(Z^2\) 增大。距离变成 \(k\) 倍，深度误差变成
+\(k^2\) 倍。
+
+例：\(f=800\)，\(B=0.12\,\mathrm m\)，\(\Delta d=0.5\)。\(Z=2\,\mathrm m\)
+时 \(d=48\)，\(\Delta Z\approx-1/48\,\mathrm m\)。\(Z=8\,\mathrm m\) 时
+\(d=12\)，\(\Delta Z\approx-1/3\,\mathrm m\)。两者之比是 16，等于
+\((8/2)^2\)。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{21. Epipolar}\label{epipolar}
+
+两个光心的连线是基线。两个光心和一个空间点决定极平面。极平面和图像的交线是极线。基线和图像的交点是极点，可以在无穷远。
+
+左图一个点的对应点一定在右图的一条极线上：空间点在左光心、右光心和这个像点决定的极平面上，该平面和右图像只交成一条线。搜索从二维变成一维。
+
+\[
+\boxed{\tilde{\mathbf p}_R^\top F\tilde{\mathbf p}_L=0.}
+\]
+
+\(F\) 是基础矩阵。对固定的 \(\tilde{\mathbf p}_L\)，系数向量
+\(F\tilde{\mathbf p}_L\) 就是右图极线。课件主要用几何图说明这件事。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/epipolar.tikz}
+\caption{极平面、左右极线，以及校正后落在同一行}
+\end{figure}
+
+\textbf{极点在水平无穷远时，极线是水平的。} 水平无穷远点是
+\((1,0,0)^\top\)。直线 \(\boldsymbol\ell=(a,b,c)^\top\) 经过它，当且仅当
+\(a=0\)。直线方程变成 \(bv+c=0\)，即 \(v\)
+为常数。校正若再让左右对应极线使用同一个 \(v\)，就有 \(v_L'=v_R'\)。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{22. 薄透镜公式}\label{ux8584ux900fux955cux516cux5f0f}
+
+课件在近轴、忽略厚度时使用
+
+\[
+\boxed{\frac{1}{f}=\frac{1}{p}+\frac{1}{q}.}
+\]
+
+\(p\) 是物距，\(q\) 是像距，\(f\) 是焦距。\(p>f\) 时
+\(q=fp/(p-f)>0\)。物和像对光心成相似三角形，横向放大率
+
+\[
+m=\frac{h_i}{h_o}=-\frac{q}{p}.
+\]
+
+负号表示倒立。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/thin_lens.tikz}
+\caption{薄透镜：物距 $p$、像距 $q$，平行光经过另一侧焦点}
+\end{figure}
+
+从前后焦点量距离：\(x=p-f\)，\(x'=q-f\)。代入 \(xx'=f^2\)：
+
+\[
+pq=(x+f)(x'+f)=f^2+f(x+x')+f^2=f(p+q).
+\]
+
+因此 \(1/p+1/q=1/f\)。反方向由薄透镜公式得到 \(pq=f(p+q)\)，再代回得到
+\(xx'=f^2\)。牛顿形式
+
+\[
+\boxed{xx'=f^2}
+\]
+
+和薄透镜公式是同一几何的两种写法。
+
+透镜制造者公式决定的是 \(f\) 本身。空气中
+
+\[
+\frac{1}{f}=(n-1)\left(\frac{1}{R_1}-\frac{1}{R_2}\right).
+\]
+
+它用来由材料和曲率求焦距，不代替 \(1/p+1/q\) 求某个物体的像距。
+
+例：\(f=50\,\mathrm{mm}\)，\(p=2000\,\mathrm{mm}\)，\(q=2000/39\approx 51.28\,\mathrm{mm}\)。\(p=500\,\mathrm{mm}\)
+时 \(q=500/9\approx 55.56\,\mathrm{mm}\)。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{23. Kalman Filter}\label{kalman-filter}
+
+状态和观测都是线性的，噪声是独立高斯：
+
+\[
+X_i=d_i X_{i-1}+w_i,\qquad w_i\sim\mathcal N(0,\sigma_{d_i}^2),
+\]
+
+\[
+Y_i=m_i X_i+v_i,\qquad v_i\sim\mathcal N(0,\sigma_{m_i}^2).
+\]
+
+上标 \(-\) 是预测，\(+\) 是校正。
+
+\textbf{预测。}
+
+\[
+\boxed{\mu_i^-=d_i\mu_{i-1}^+,\qquad
+(\sigma_i^-)^2=d_i^2(\sigma_{i-1}^+)^2+\sigma_{d_i}^2.}
+\]
+
+第一式因为 \(w_i\) 均值为 0。第二式因为独立噪声的方差相加，系数要平方。
+
+\textbf{校正。} 后验正比于预测高斯乘观测高斯。记
+\(\tau=1/(\sigma^-)^2\)，\(\rho=m^2/\sigma_m^2\)。指数中的二次项
+
+\[
+S=\tau(x-\mu^-)^2+\rho\left(x-\frac{y}{m}\right)^2
+\]
+
+的 \(x^2\) 系数是 \(\tau+\rho\)，所以
+
+\[
+\frac{1}{(\sigma^+)^2}=\frac{1}{(\sigma^-)^2}+\frac{m^2}{\sigma_m^2}.
+\]
+
+一次项配平：
+
+\[
+\frac{\mu^+}{(\sigma^+)^2}=\frac{\mu^-}{(\sigma^-)^2}+\frac{my}{\sigma_m^2}.
+\]
+
+整理成增益：
+
+\[
+\boxed{K=\frac{m(\sigma^-)^2}{m^2(\sigma^-)^2+\sigma_m^2},}
+\]
+
+\[
+\boxed{\mu^+=\mu^-+K(y-m\mu^-),\qquad
+(\sigma^+)^2=(1-Km)(\sigma^-)^2.}
+\]
+
+\(y-m\mu^-\) 是新息。\(\sigma_m\) 小则 \(K\)
+大，更信观测。\((\sigma^-)^2\) 小则 \(K\) 小，更信预测。
+
+多维：\(\mathbf x_i=D_{i-1}\mathbf x_{i-1}+\mathbf w_i\)，\(\mathbf y_i=M_i\mathbf x_i+\mathbf v_i\)，
+
+\[
+\boldsymbol\mu_i^-=D_{i-1}\boldsymbol\mu_{i-1}^+,\qquad
+P_i^-=D_{i-1}P_{i-1}^+D_{i-1}^\top+Q_i,
+\]
+
+\[
+K_i=P_i^-M_i^\top(M_iP_i^-M_i^\top+R_i)^{-1},
+\]
+
+\[
+\boldsymbol\mu_i^+=\boldsymbol\mu_i^-+K_i(\mathbf y_i-M_i\boldsymbol\mu_i^-),\qquad
+P_i^+=(I-K_iM_i)P_i^-.
+\]
+
+例：预测均值 10，预测方差 4，观测 14，观测方差
+1，\(m=1\)。\(K=4/5=0.8\)，校正均值 \(13.2\)，后验方差 \(0.8\)。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{24. Linear Dynamic Models}\label{linear-dynamic-models}
+
+这四个模型负责写出转移矩阵 \(D\)。卡尔曼滤波再用 \(D\) 做预测，用 \(M\)
+做校正。
+
+\textbf{随机游走。} \(u_i=u_{i-1}+\varepsilon_i\)，\(D=I\)。
+
+\textbf{恒定速度。} 状态 \((u_i,v_i)^\top\)：
+
+\[
+\boxed{D_{\mathrm{CV}}=\begin{pmatrix}1&\Delta t\\0&1\end{pmatrix}.}
+\]
+
+位置加上 \(\Delta t\) 乘速度，速度保持，再加上各自的过程噪声。
+
+\textbf{恒定加速度，课件的离散形式。} 位置更新不写
+\(\tfrac12 a\Delta t^2\)：
+
+\[
+\boxed{
+D_{\mathrm{slide}}=\begin{pmatrix}1&\Delta t&0\\0&1&\Delta t\\0&0&1\end{pmatrix}.
+}
+\]
+
+\textbf{间隔内加速度恒定时的积分。}
+\(v(t)=v_0+at\)，\(u(t)=u_0+v_0 t+\tfrac12 at^2\)，
+
+\[
+D_{\mathrm{exact}}=\begin{pmatrix}1&\Delta t&\tfrac12\Delta t^2\\0&1&\Delta t\\0&0&1\end{pmatrix}.
+\]
+
+题目给课件矩阵时用 \(D_{\mathrm{slide}}\)。两者差在第一行第三列：课件是
+0，积分是 \(\tfrac12\Delta t^2\)。
+
+\textbf{周期运动。} \(\ddot p=-p\)，令 \(v=\dot p\)，
+
+\[
+A=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+
+前向欧拉给出
+
+\[
+\boxed{D_{\mathrm{Euler}}=\begin{pmatrix}1&\Delta t\\-\Delta t&1\end{pmatrix}.}
+\]
+
+这是近似，长时间之后不一定保持严格周期。
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{公式索引}\label{ux516cux5f0fux7d22ux5f15}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+条目
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+公式
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+立体角 & \(d\omega=dA\cos\theta/r^2\) \\
+球坐标立体角 & \(d\omega=\sin\theta\,d\theta\,d\phi\)，整球 \(4\pi\) \\
+辐射强度 / 亮度 / 辐照度 &
+\(I=d\psi/d\omega\)，\(L=d\psi/(dA\cos\theta\,d\omega)\)，\(E=d\psi/dA\) \\
+点光源辐照度 & \(E=I\cos\theta/r^2\) \\
+Lambertian & \(B=\rho_d(N\cdot S_d)\) \\
+Phong & \(I_s=k_s\max(0,\cos\delta\theta)^n\)，\(R=2(N\cdot L)N-L\) \\
+光度立体 &
+\(\mathbf i=Vg\)，\(g^*=(V^\top V)^{-1}V^\top\mathbf i\)，\(\rho=\|g\|\) \\
+针孔 & \(u=f_x X/Z+u_0\)，\(\tilde p\sim K[R\mid t]\tilde X\) \\
+光圈系数 & \(N=f/D\)，\(E\propto 1/N^2\) \\
+消失点 & \(\tilde v\sim KR d\) \\
+霍夫 & \(\rho=x\cos\theta+y\sin\theta\) \\
+梯度 & \(m=\sqrt{I_x^2+I_y^2}\) \\
+积分图 & \(S=II_{22}-II_{12}-II_{21}+II_{11}\) \\
+AdaBoost &
+\(\alpha=\frac12\ln\frac{1-\epsilon}{\epsilon}\)，\(H=\mathrm{sign}(\sum\alpha_t h_t)\) \\
+Cascade & \(D=\prod d_i\)，\(F=\prod f_i\) \\
+PCA & \(\Sigma u=\lambda u\)，投影方差等于 \(\lambda\) \\
+Kernel PCA & \(\widetilde K=HKH\) 再做特征值分解 \\
+SVM & 间隔 \(2/\|w\|\)，\(f=\sum\alpha_i y_i K(x_i,x)+b\) \\
+RANSAC & \(N\ge\ln(1-p)/\ln(1-w^s)\) \\
+HOG & 梯度幅值加权的方向直方图，block 归一化 \\
+卷积 & \(H_{\mathrm{out}}=\lfloor(H+2P-K)/S\rfloor+1\) \\
+ResNet & \(H(x)=F(x)+x\) \\
+ViT & \(\mathrm{Softmax}(QK^\top/\sqrt{d_k})V\) \\
+YOLO & \(S\times S\times(5B+C)\)，置信度
+\(P(\mathrm{Object})\cdot\mathrm{IoU}\) \\
+视差 & \(Z=fB/d\)，\(\Delta Z\approx-(Z^2/(fB))\Delta d\) \\
+Epipolar & \(\tilde p_R^\top F\tilde p_L=0\) \\
+薄透镜 & \(1/f=1/p+1/q\)，\(xx'=f^2\) \\
+卡尔曼 &
+\(\mu^+=\mu^-+K(y-m\mu^-)\)，\(K=m(\sigma^-)^2/(m^2(\sigma^-)^2+\sigma_m^2)\) \\
+线性模型 &
+\(D_{\mathrm{CV}}=\begin{pmatrix}1&\Delta t\\0&1\end{pmatrix}\)，课件加速度矩阵第一行是
+\((1,\Delta t,0)\) \\
+\end{longtable}
+}
+\end{document}
